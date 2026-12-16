@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Onkosten">
+<title>Onkostennota Lunanime</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="lib/pdf-lib.min.js"></script>
+<script>window.PDFLib || document.write('<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"><\/script>');</script>
+<style>
+  :root{
+    --bg:#f4f5f7; --card:#fff; --ink:#1c2230; --muted:#667085; --line:#e3e6ec;
+    --accent:#1f2a44; --accent-ink:#fff; --fill:#fff8d6; --fill-line:#ecd98a;
+    --ok:#1a7f4b; --ok-bg:#e7f6ee; --err:#b42318; --err-bg:#fdecea; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+  header.top{background:var(--accent);color:var(--accent-ink);padding:calc(12px + env(safe-area-inset-top)) 18px 12px;position:sticky;top:0;z-index:20;box-shadow:0 1px 0 rgba(0,0,0,.1)}
+  header.top .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;justify-content:space-between}
+  header.top .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  header.top .logo{height:46px;width:auto;display:block;flex:none}
+  header.top .brand-txt{border-left:1px solid rgba(255,255,255,.25);padding-left:14px;min-width:0}
+  header.top h1{font-size:18px;margin:0;letter-spacing:.02em;white-space:nowrap}
+  header.top small{opacity:.75;display:block;font-size:12px}
+  header.top .right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+  header.top .tot{text-align:right;font-variant-numeric:tabular-nums;line-height:1.2}
+  header.top .tot b{font-size:17px;display:block}
+  .lang{display:inline-flex;border:1px solid rgba(255,255,255,.4);border-radius:8px;overflow:hidden}
+  .lang button{min-height:28px;padding:3px 10px;border:0;border-radius:0;background:transparent;color:#fff;font-size:12px;font-weight:700;letter-spacing:.04em}
+  .lang button+button{border-left:1px solid rgba(255,255,255,.4)}
+  .lang button.on{background:#fff;color:var(--accent)}
+  @media (max-width:560px){
+    header.top{padding-left:12px;padding-right:12px}
+    header.top .logo{height:34px}
+    header.top .brand{gap:10px}
+    header.top .brand-txt{padding-left:10px}
+    header.top small.co{display:none}
+    header.top h1{font-size:15px;white-space:normal}
+    header.top .tot b{font-size:15px}
+    header.top .tot small{font-size:11px}
+  }
+  main{max-width:1100px;margin:0 auto;padding:16px 14px calc(40px + env(safe-area-inset-bottom))}
+  .card,.errors,.result{scroll-margin-top:110px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+  .card h2{font-size:16px;margin:0}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .pill{font-size:12px;padding:3px 9px;border-radius:999px;background:#eef1f6;color:var(--muted);white-space:nowrap}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)} .pill.err{background:var(--err-bg);color:var(--err)}
+  .pill.warn{background:#fff4d6;color:#8a5a00}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .f{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .f.wide{grid-column:span 2}
+  @media (max-width:520px){.f.wide{grid-column:auto}.grid{grid-template-columns:1fr}}
+  .f>span{font-size:13px;font-weight:600;color:#344054}
+  .f small{color:var(--muted);font-size:12px}
+  input,select{font:inherit;font-size:16px;width:100%;padding:10px 11px;border:1px solid var(--fill-line);background:var(--fill);border-radius:8px;color:var(--ink);min-height:44px}
+  select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#667085 50%),linear-gradient(135deg,#667085 50%,transparent 50%);background-position:calc(100% - 17px) 19px,calc(100% - 12px) 19px;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+  input:focus,select:focus{outline:2px solid #3b5bdb;outline-offset:1px}
+  input:disabled,select:disabled{background:#f0f1f4;border-color:var(--line);color:#98a2b3}
+  .bad{border-color:var(--err)!important;background:var(--err-bg)!important}
+  output.calc{display:block;padding:10px 11px;border-radius:8px;background:#eceef2;border:1px solid var(--line);min-height:44px;font-variant-numeric:tabular-nums;font-weight:600}
+  a.btn{text-decoration:none}
+  button,a.btn{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+  button.primary,a.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+  button.danger{color:var(--err)}
+  button.ghost{background:transparent}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button svg{width:18px;height:18px;flex:none}
+  .actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+  .attach{margin-top:16px;border:2px dashed var(--fill-line);border-radius:var(--radius);padding:14px;background:#fffdf3}
+  .attach.missing{border-color:var(--err);background:var(--err-bg)}
+  .attach h3{margin:0 0 4px;font-size:15px}
+  .attach p{margin:0 0 10px;color:var(--muted);font-size:13px}
+  .att-buttons{display:flex;gap:10px;flex-wrap:wrap}
+  .att-buttons button{flex:1 1 180px}
+  .thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .thumb{position:relative;width:96px;height:120px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:11px;color:var(--muted);text-align:center}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .thumb .pdf{font-weight:700;color:var(--err);font-size:20px}
+  .thumb .nm{padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .thumb .x{position:absolute;top:4px;right:4px;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;border:0;font-size:15px;line-height:1}
+  .errors{margin-top:12px}
+  .errors:empty{display:none}
+  .errors ul{margin:0;padding:10px 12px 10px 30px;background:var(--err-bg);color:var(--err);border-radius:8px;font-size:14px}
+  .busy{color:var(--muted);font-size:13px;margin-top:8px}
+  table.lines{width:100%;border-collapse:collapse;font-size:14px}
+  table.lines th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.lines td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.lines td.num,table.lines th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.lines tr.editing td{background:#fffbe6}
+  table.lines tfoot td{font-weight:700;border-bottom:0}
+  .sub{color:var(--muted);font-size:12px}
+  .unk{color:#8a5a00;font-style:italic}
+  .rowbtns{display:flex;gap:6px;justify-content:flex-end}
+  .rowbtns button{min-height:36px;padding:6px 10px;font-size:13px}
+  .empty{color:var(--muted);text-align:center;padding:18px 6px}
+  @media (max-width:760px){
+    table.lines thead{display:none}
+    table.lines,table.lines tbody,table.lines tr,table.lines td{display:block;width:100%}
+    table.lines tr{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:6px 10px}
+    table.lines td{border:0;padding:3px 0;display:flex;gap:10px;justify-content:space-between;text-align:right}
+    table.lines td::before{content:attr(data-l);color:var(--muted);font-size:12px;text-align:left;flex:none;width:96px}
+    table.lines td .v{flex:1;min-width:0;text-align:right;overflow-wrap:anywhere}
+    table.lines td.num{text-align:right}
+    table.lines tfoot tr{border:0;padding:0 2px}
+    .rowbtns{justify-content:flex-end;width:100%}
+  }
+  .cat-table{width:100%;max-width:520px;border-collapse:collapse;font-size:14px}
+  .cat-table td{padding:6px 4px;border-bottom:1px solid var(--line)}
+  .cat-table td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .result{margin-top:14px;padding:14px;border-radius:10px;background:var(--ok-bg);color:var(--ok)}
+  .result .actions{justify-content:flex-start}
+  .result .mailnote{margin-top:8px;font-weight:600}
+  .result .mailnote a{color:inherit;text-decoration:underline}
+  .sheet .doc-logo{display:block;height:46px;margin:0 auto 18px}
+  details.help{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px}
+  details.help summary{cursor:pointer;font-weight:600}
+  details.help li{margin:4px 0}
+  details.guide{margin-top:20px}
+  .notice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;margin:4px 0 18px;border:1px solid #ecc76a;border-left:5px solid #d99a00;border-radius:var(--radius);background:#fff8e1;color:#5c3d00}
+  .notice svg{flex:0 0 26px;width:26px;height:26px;color:#d99a00;margin-top:1px}
+  .notice > div > b{font-size:15px;display:block;margin-bottom:4px}
+  .notice p{margin:0;font-size:14px;line-height:1.45}
+  body.is-app .ig-ref{display:none}
+  .upd-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+  .upd-status{font-size:14px;color:var(--muted)}
+  .upd-status.avail{color:var(--ok);font-weight:600}
+  .upd-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border-radius:var(--radius);background:var(--ok-bg);border:1px solid var(--ok);color:var(--ok)}
+  .upd-banner svg{flex:0 0 24px;width:24px;height:24px}
+  .upd-banner > div{flex:1 1 220px;font-size:14px}
+  .upd-banner b{display:block;font-size:15px}
+  .ig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:12px 0}
+  .ig{border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px}
+  .ig h3{font-size:15px;margin:2px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ig h4{font-size:13px;margin:10px 0 2px;color:var(--muted)}
+  .ig ol{margin:0;padding-left:20px}
+  .ig .mine-tag{display:none;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+  .ig.mine{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .ig.mine .mine-tag{display:inline-block}
+  .ig kbd{font:inherit;font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+  .modal{position:fixed;inset:0;background:rgba(10,14,25,.8);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal.open{display:flex}
+  .modal .box{background:#000;border-radius:14px;overflow:hidden;max-width:900px;width:100%}
+  .modal video{display:block;width:100%;max-height:70vh;background:#000}
+  .modal .actions{padding:12px;margin:0;background:#111}
+  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c2230;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+  .toast.show{opacity:1}
+  .install{border-color:#c9d3ea;background:#f3f6fd}
+  .install-row{display:flex;align-items:center;gap:12px}
+  .install-row img{border-radius:12px;flex:none}
+  .install-txt{flex:1;min-width:0}
+  .install-txt .sub{font-size:13px;margin-top:2px}
+  #btnInstallClose{min-height:36px;padding:6px 10px}
+  .hidden{display:none!important}
+  /* Navigatie & startscherm */
+  .home-link{display:block;flex:none;border-radius:6px}
+  .back{display:inline-block;margin:0 0 12px;color:var(--accent);text-decoration:none;font-weight:600;font-size:14px;padding:6px 0}
+  .back::before{content:"‹ ";font-size:18px}
+  .home-q{font-size:20px;margin:18px 2px 16px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .tile{display:flex;flex-direction:column;gap:6px;padding:24px 22px;background:var(--card);border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.04);transition:border-color .15s,box-shadow .15s,transform .15s}
+  .tile:hover,.tile:focus-visible{border-color:var(--accent);box-shadow:0 6px 18px rgba(31,42,68,.12);transform:translateY(-1px)}
+  .tile svg{width:44px;height:44px;color:var(--accent);margin-bottom:8px}
+  .tile b{font-size:19px}
+  .tile span{color:var(--muted);font-size:14px}
+  .intro{color:var(--muted);margin:0 2px 16px;font-size:14px}
+  .appfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:28px;padding-top:12px;border-top:1px solid var(--line)}
+  .msg-err{color:var(--err)!important}
+  .actions.left{justify-content:flex-start;margin-top:4px}
+  /* Ondertekenen */
+  .agree{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#f8f9fb;cursor:pointer;font-weight:600}
+  .agree input{width:22px;height:22px;min-height:0;flex:none;margin:1px 0 0;accent-color:var(--accent)}
+  .agree.disabled{opacity:.6;cursor:not-allowed}
+  .agree.on{border-color:var(--ok);background:var(--ok-bg)}
+  @font-face{font-family:"Lunanime Sign";src:url("lib/fonts/GreatVibes-Regular.ttf") format("truetype");font-display:block}
+  .sigbox{margin-top:12px;padding:14px 16px;border:1px dashed var(--line);border-radius:10px;background:#fff;max-width:420px}
+  .sig-ga{font-size:14px}
+  .sig-name{font-family:"Lunanime Sign",cursive;font-size:38px;line-height:1.25;color:#1b2a6b;margin:2px 0}
+  /* Documentvoorbeeld */
+  .modal.doc{align-items:stretch;padding:0}
+  .docwrap{display:flex;flex-direction:column;width:100%;height:100%;background:#525866}
+  .docbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:#1f2a44;color:#fff}
+  .docbar button{min-height:36px;padding:6px 12px}
+  .docwrap .paper{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:20px 12px calc(24px + env(safe-area-inset-bottom))}
+  .sheet{background:#fff;color:#111;max-width:794px;margin:0 auto;padding:72px 76px;box-shadow:0 4px 18px rgba(0,0,0,.35);font:14.5px/1.5 Arial,Helvetica,sans-serif;position:relative}
+  .sheet h3{text-align:center;text-decoration:underline;font-size:14.5px;margin:0 0 22px}
+  .sheet p{text-align:justify;margin:0 0 12px;hyphens:auto}
+  .sheet .fld{margin:0 0 12px}
+  .sheet .fld div{margin:0 0 2px}
+  .sheet .blank{color:#888}
+  .sheet .signs{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px}
+  .sheet .signs .ln{margin-top:44px;color:#888}
+  .sheet .signs .sig-name{font-size:34px;margin:6px 0 0}
+  .sheet .stamp{font-size:12px;color:#444}
+  .sheet .wm{position:absolute;top:18px;right:22px;font-size:11px;font-weight:700;color:#b42318;border:1.5px solid #b42318;border-radius:6px;padding:3px 8px;letter-spacing:.04em}
+  @media (max-width:640px){.sheet{padding:34px 22px;font-size:13.5px}.sheet .signs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand">
+    <a href="#start" class="home-link" data-i18n-aria="nav.home" aria-label="Start"><img class="logo" src="icons/logo-lumiere-wit.png" alt="Lumière"></a>
+    <div class="brand-txt"><h1 id="hdrTitle"></h1><small class="co">Lunanime BV · Hof ter Mere 28 · 9000 Gent</small></div>
+  </div>
+  <div class="right">
+    <div class="lang" role="group" aria-label="Taal · Language · Langue">
+      <button type="button" data-lang="nl" lang="nl" title="Nederlands">NL</button><button type="button" data-lang="en" lang="en" title="English">EN</button><button type="button" data-lang="fr" lang="fr" title="Français">FR</button>
+    </div>
+    <div class="tot hidden" id="hdrTot"><small data-i18n="toReimburse">Te vergoeden</small><b id="hdrTotal">€ 0,00</b></div>
+  </div>
+</div></header>
+
+<main>
+  <div class="upd-banner hidden" id="updBanner" role="status">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    <div><b id="updBannerTitle"></b><span id="updBannerText"></span></div>
+    <button type="button" class="primary" id="btnUpdBanner"></button>
+  </div>
+  <section class="card install hidden" id="installCard">
+    <div class="install-row">
+      <img src="icons/icon-192.png" alt="" width="52" height="52">
+      <div class="install-txt"><b data-i18n="installTitle">Installeer als app</b><div id="installHow" class="sub"></div></div>
+      <button type="button" class="primary hidden" id="btnInstall" data-i18n="installBtn">Installeren</button>
+      <button type="button" class="ghost" id="btnInstallClose" data-i18n-aria="close" aria-label="Sluiten">✕</button>
+    </div>
+  </section>
+
+  <!-- Startscherm -->
+  <section id="viewHome" class="view">
+    <div class="notice" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg>
+      <div><b data-i18n="local.title"></b><p data-i18n-html="local.text"></p></div>
+    </div>
+    <h2 class="home-q" data-i18n="home.q"></h2>
+    <div class="tiles">
+      <a class="tile" href="#onkosten">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>
+        <b data-i18n="home.exp"></b><span data-i18n="home.expSub"></span>
+      </a>
+      <a class="tile" href="#voorschot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M6 10v5M18 10v5"/></svg>
+        <b data-i18n="home.adv"></b><span data-i18n="home.advSub"></span>
+      </a>
+    </div>
+
+    <!-- Installatiehandleiding (inklapbaar) -->
+    <details class="help guide" id="installGuide">
+      <summary data-i18n="ig.title">Hoe installeer ik de app?</summary>
+      <p class="sub" data-i18n-html="ig.intro"></p>
+      <div class="ig-grid">
+        <section class="ig" data-os="win">
+          <h3><span data-i18n="ig.win"></span> <span class="mine-tag" data-i18n="ig.mine"></span></h3>
+          <h4>Google Chrome</h4><ol data-i18n-html="ig.winChrome"></ol>
+          <h4>Microsoft Edge</h4><ol data-i18n-html="ig.winEdge"></ol>
+        </section>
+        <section class="ig" data-os="mac">
+          <h3><span data-i18n="ig.mac"></span> <span class="mine-tag" data-i18n="ig.mine"></span></h3>
+          <h4>Safari</h4><ol data-i18n-html="ig.macSafari"></ol>
+          <h4>Google Chrome</h4><ol data-i18n-html="ig.macChrome"></ol>
+          <h4>Microsoft Edge</h4><ol data-i18n-html="ig.macEdge"></ol>
+        </section>
+        <section class="ig" data-os="android">
+          <h3><span data-i18n="ig.android"></span> <span class="mine-tag" data-i18n="ig.mine"></span></h3>
+          <h4>Google Chrome</h4><ol data-i18n-html="ig.androidChrome"></ol>
+          <h4>Samsung Internet</h4><ol data-i18n-html="ig.androidSamsung"></ol>
+        </section>
+        <section class="ig" data-os="ios">
+          <h3><span data-i18n="ig.ios"></span> <span class="mine-tag" data-i18n="ig.mine"></span></h3>
+          <h4>Safari</h4><ol data-i18n-html="ig.iosSafari"></ol>
+          <h4>Google Chrome / Microsoft Edge</h4><ol data-i18n-html="ig.iosOther"></ol>
+        </section>
+      </div>
+      <p class="sub" data-i18n-html="ig.note"></p>
+    </details>
+
+    <!-- Updates -->
+    <div class="upd-row">
+      <span id="updStatus" class="upd-status"></span>
+      <button type="button" id="btnUpd"></button>
+    </div>
+  </section>
+
+  <!-- Onkosten indienen -->
+  <div id="viewExp" class="view hidden">
+  <a href="#start" class="back" data-i18n="nav.back"></a>
+  <details class="help">
+    <summary data-i18n="help.title">Hoe werkt het?</summary>
+    <ol>
+      <li data-i18n-html="help.1"></li>
+      <li data-i18n-html="help.2"></li>
+      <li data-i18n-html="help.3"></li>
+      <li data-i18n-html="help.4"></li>
+      <li data-i18n-html="help.5"></li>
+    </ol>
+    <p class="sub" data-i18n="help.note"></p>
+  </details>
+
+  <!-- Gegevens -->
+  <section class="card" id="hdrCard">
+    <div class="card-head"><h2 data-i18n="hdr.title">Gegevens</h2><span class="pill" id="hdrStatus"></span></div>
+    <div class="grid">
+      <label class="f"><span data-i18n="hdr.naam"></span><input id="h_naam" autocomplete="name" data-i18n-ph="hdr.naamPh"></label>
+      <label class="f"><span data-i18n="hdr.project"></span><select id="h_project"></select></label>
+      <label class="f"><span data-i18n="hdr.periode"></span><input id="h_periode" data-i18n-ph="hdr.periodePh"></label>
+      <label class="f"><span data-i18n="hdr.datum"></span><input id="h_datum" type="date"></label>
+      <label class="f"><span data-i18n="hdr.iban"></span><input id="h_iban" autocomplete="off" autocapitalize="characters" placeholder="BE00 0000 0000 0000"><small id="h_iban_msg"></small></label>
+      <label class="f"><span data-i18n="hdr.tarief"></span><input id="h_tarief" inputmode="decimal" data-i18n-ph="hdr.tariefPh"><small data-i18n="hdr.tariefHint"></small></label>
+    </div>
+  </section>
+
+  <!-- Lijnen -->
+  <section class="card">
+    <div class="card-head"><h2 data-i18n="lines.title">Onkostenlijnen</h2><span class="pill" id="linesCount">0 / 30</span></div>
+    <table class="lines">
+      <thead><tr><th data-i18n="col.nr"></th><th data-i18n="col.datum"></th><th data-i18n="col.soortcat"></th><th data-i18n="col.bc"></th><th data-i18n="col.omschr"></th><th class="num" data-i18n="col.tv"></th><th data-i18n="col.bijlage"></th><th></th></tr></thead>
+      <tbody id="linesBody"></tbody>
+      <tfoot id="linesFoot"></tfoot>
+    </table>
+  </section>
+
+  <!-- Editor -->
+  <section class="card" id="editorCard">
+    <div class="card-head"><h2 id="editorTitle"></h2><span class="pill" id="editorNr"></span></div>
+    <div id="editorFull" class="empty hidden" data-i18n="ed.full"></div>
+    <div id="editorBody">
+      <div class="grid">
+        <label class="f"><span data-i18n="f.datum"></span><input type="date" id="e_datum" min="2000-01-02"></label>
+        <label class="f"><span data-i18n="f.soort"></span><select id="e_soort"></select></label>
+        <label class="f wide"><span data-i18n="f.cat"></span><select id="e_categorie"></select><small id="hint_cat"></small></label>
+        <label class="f wide"><span data-i18n="f.bc"></span><select id="e_budgetcode"></select><small id="hint_bc"></small></label>
+        <label class="f wide"><span data-i18n="f.omschr"></span><input id="e_omschrijving" data-i18n-ph="f.omschrPh"></label>
+        <label class="f wide"><span id="l_lev"></span><input id="e_leverancier"></label>
+        <label class="f" id="w_bedrag"><span data-i18n="f.bedrag"></span><input id="e_bedrag" inputmode="decimal"><small data-i18n="f.bedragHint"></small></label>
+        <label class="f hidden" id="w_km"><span data-i18n="f.km"></span><input id="e_km" inputmode="decimal" placeholder="0"></label>
+        <div class="f"><span data-i18n="f.tv"></span><output class="calc" id="e_tv">–</output></div>
+      </div>
+
+      <div class="attach" id="attachBox">
+        <h3><span data-i18n="att.title"></span> <span id="attReq"></span></h3>
+        <p data-i18n="att.hint"></p>
+        <div class="att-buttons">
+          <button type="button" id="btnFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span data-i18n="btn.file"></span></button>
+          <button type="button" id="btnCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span data-i18n="btn.photo"></span></button>
+        </div>
+        <input type="file" id="inpFile" class="hidden" multiple accept="image/*,application/pdf,.pdf,.heic,.heif">
+        <input type="file" id="inpCam" class="hidden" accept="image/*" capture="environment">
+        <div class="busy hidden" id="attBusy" data-i18n="att.busy"></div>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+
+      <div class="errors" id="e_errors"></div>
+      <div class="actions">
+        <button type="button" class="ghost" id="btnCancel"></button>
+        <button type="button" class="primary" id="btnSave"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Overzicht -->
+  <section class="card">
+    <div class="card-head"><h2 data-i18n="sum.title"></h2><span class="pill" id="ctrlStatus"></span></div>
+    <table class="cat-table" id="catTable"></table>
+    <div class="errors" id="g_errors"></div>
+    <div class="actions">
+      <button type="button" class="danger ghost" id="btnReset" data-i18n="btn.reset"></button>
+      <button type="button" class="primary" id="btnPdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="btn.pdf"></span></button>
+    </div>
+    <div class="result hidden" id="pdfResult">
+      <div id="pdfMsg"></div>
+      <div class="actions">
+        <a id="pdfDownload" class="btn primary" download data-i18n="pdf.save"></a>
+        <a id="pdfOpen" class="btn" target="_blank" rel="noopener" data-i18n="pdf.open"></a>
+        <button type="button" id="pdfShare" class="hidden" data-i18n="pdf.share"></button>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <!-- Voorschot aanvragen -->
+  <div id="viewAdv" class="view hidden">
+    <a href="#start" class="back" data-i18n="nav.back"></a>
+    <p class="intro" data-i18n="adv.intro"></p>
+
+    <section class="card">
+      <div class="card-head"><h2 data-i18n="adv.stTitle"></h2></div>
+      <div class="grid">
+        <label class="f wide"><span data-i18n="adv.statuut"></span><select id="a_statuut"></select></label>
+      </div>
+    </section>
+
+    <section class="card hidden" id="advDataCard">
+      <div class="card-head"><h2 data-i18n="adv.dataTitle"></h2><span class="pill" id="advStatus"></span></div>
+      <div class="grid">
+        <label class="f"><span id="l_a_naam"></span><input id="a_naam" autocomplete="name"></label>
+        <label class="f wide"><span data-i18n="adv.adres"></span><input id="a_adres" autocomplete="street-address" data-i18n-ph="adv.adresPh"></label>
+        <label class="f" id="w_a_kbo"><span data-i18n="adv.kbo"></span><input id="a_kbo" autocapitalize="characters" placeholder="BE 0123.456.789"><small id="a_kbo_msg" class="msg-err"></small></label>
+        <label class="f"><span data-i18n="adv.productie"></span><select id="a_productie"></select></label>
+        <label class="f" id="w_a_tewerk"><span data-i18n="adv.tewerk"></span><input id="a_tewerk" data-i18n-ph="adv.tewerkPh"></label>
+        <label class="f"><span id="l_a_functie"></span><input id="a_functie"></label>
+        <label class="f"><span data-i18n="adv.bedrag"></span><input id="a_bedrag" inputmode="decimal"></label>
+        <label class="f"><span data-i18n="adv.iban"></span><input id="a_iban" autocomplete="off" autocapitalize="characters" placeholder="BE00 0000 0000 0000"><small id="a_iban_msg" class="msg-err"></small></label>
+        <div class="f"><span data-i18n="adv.prodIban"></span><output class="calc" id="a_prodIban">–</output><small data-i18n="adv.prodIbanHint"></small></div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="advSignCard">
+      <div class="card-head"><h2 data-i18n="adv.docTitle"></h2><span class="pill" id="advSignStatus"></span></div>
+      <p class="sub" id="advDocName"></p>
+      <div class="actions left">
+        <button type="button" id="btnAdvPreview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="adv.preview"></span></button>
+      </div>
+      <div class="errors" id="a_errors"></div>
+      <label class="agree" id="agreeBox"><input type="checkbox" id="a_agree"><span data-i18n="adv.agree"></span></label>
+      <div class="sigbox hidden" id="sigBox">
+        <div class="sig-ga" id="sigGa"></div>
+        <div class="sig-name" id="sigName"></div>
+        <div class="sub" id="sigTime"></div>
+      </div>
+      <div class="result hidden" id="advResult">
+        <div id="advMsg"></div>
+        <div id="advMailNote" class="mailnote"></div>
+        <div class="actions">
+          <a id="advDownload" class="btn primary" download data-i18n="adv.download"></a>
+          <a id="advMail" class="btn hidden" data-i18n="adv.mailBtn"></a>
+          <a id="advOpen" class="btn" target="_blank" rel="noopener" data-i18n="pdf.open"></a>
+          <button type="button" id="advShare" class="hidden" data-i18n="pdf.share"></button>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="danger ghost" id="btnAdvReset" data-i18n="adv.reset"></button>
+      </div>
+    </section>
+  </div>
+
+  <footer class="appfoot"><span>Lunanime BV · Hof ter Mere 28 · 9000 Gent</span><span id="appVersion"></span></footer>
+</main>
+
+<div class="modal doc" id="docModal" role="dialog" aria-modal="true">
+  <div class="docwrap">
+    <div class="docbar"><b id="docBarTitle"></b><button type="button" id="docClose" data-i18n="close"></button></div>
+    <div class="paper" id="docPaper"></div>
+  </div>
+</div>
+
+<div class="modal" id="camModal">
+  <div class="box">
+    <video id="camVideo" playsinline autoplay muted></video>
+    <div class="actions">
+      <button type="button" id="camCancel" data-i18n="btn.cancel"></button>
+      <button type="button" class="primary" id="camShoot" data-i18n="btn.photo"></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* Versienummer van de app — verhoog ook VERSION in sw.js bij elke nieuwe versie */
+const APP_VERSION = '2.4.0';
+/* ================= Lijsten (overgenomen uit tabblad "Lijsten" van de Excel) =================
+   De waarden hieronder zijn de interne (Nederlandse) sleutels zoals in de Excel; de vertaling
+   voor het scherm en de PDF gebeurt via CAT_T / SOORT_T. */
+const KM = 'Kilometervergoeding';
+const BC_ONBEKEND = '__ONBEKEND__';   // keuze "Ik weet het niet" bij budgetcode
+const MAX_LINES = 30;
+const SOORTEN = ['Factuur Belgische leverancier', 'Factuur Europese leverancier', 'Ticket/Bon/Andere'];
+const CATEGORIEEN = [
+  'Autokosten (Benzine/Diesel, Onderhoud)', 'Telefoon/GSM/Internet/etc', 'Maaltijden/Catering/etc',
+  'Relatiegeschenken/Hospitality', 'Kilometervergoeding', 'Factuur volgt via PEPPOL',
+  'Travel & Hotel (Trein/Vliegtuigtickets/Taxi/bus/etc)', 'Andere'
+];
+const CAT_PER_SOORT = {
+  'Factuur Belgische leverancier': ['Factuur volgt via PEPPOL'],
+  'Factuur Europese leverancier': ['Andere'],
+  'Ticket/Bon/Andere': ['Autokosten (Benzine/Diesel, Onderhoud)', 'Telefoon/GSM/Internet/etc', 'Maaltijden/Catering/etc',
+    'Relatiegeschenken/Hospitality', 'Kilometervergoeding', 'Travel & Hotel (Trein/Vliegtuigtickets/Taxi/bus/etc)', 'Andere']
+};
+const ALLE_CODES = ['01-20 TRANSPORT - DEVELOPMENT', '01-21 ACCOMMODATIONS - DEVELOPMENT', '01-40 ADMINISTRATIVE EXPENSES - DEVELOPMENT',
+  '01-50 OTHER EXPENSES DEVELOPMENT/RESEARCH', '21-30 CONSUMABLES CAMERA', '22-60 CONSUMABLES LIGHT', '24-40 CONSUMABLES SOUND',
+  '27-20 INTERNET, SERVERS', '27-30 TELEPHONE', '27-40 COURIERS', '27-50 COPIER/PRINTS', '27-60 PURCHASE OFFICE SUPPLIES',
+  '27-70 HOSPITALITY', '28-10 CONSTRUCTION MATERIALS', '28-20 PAINTING', '28-30 PURCHASE FURNITURE', '28-40 RENT FURNITURE',
+  '28-50 PURCHASE PROPS', '28-60 RENTAL PROPS', '28-70 SPECIAL EQUIPMENT - ART', '29-10 PURCHASE WARDROBE', '29-60 PURCHASE/RENT MAKE UP',
+  '33-10 PURCHASE EQUIPMENT LOCATIONS', '33-40 PARKING EXPENSES', '35-10 TRAVEL CREW/CAST', '35-11 TRAIN CAST/CREW',
+  '35-12 MILEAGE', '35-30 FUEL', '35-40 TAXI', '36-10 ACCOMMODATION CAST/CREW', '58-10 POST PRODUCTION ACCOMMODATION',
+  '58-20 POST PRODUCTION EXPENSES & MEALS', '58-30 POST PRODUCTION TRANSPORT/TRAVEL'];
+const BC_PER_CAT = {
+  'Autokosten (Benzine/Diesel, Onderhoud)': ['01-20 TRANSPORT - DEVELOPMENT', '33-40 PARKING EXPENSES', '35-30 FUEL', '58-30 POST PRODUCTION TRANSPORT/TRAVEL'],
+  'Telefoon/GSM/Internet/etc': ['27-20 INTERNET, SERVERS', '27-30 TELEPHONE'],
+  'Maaltijden/Catering/etc': ['58-20 POST PRODUCTION EXPENSES & MEALS'],
+  'Relatiegeschenken/Hospitality': ['27-70 HOSPITALITY'],
+  'Kilometervergoeding': ['35-12 MILEAGE'],
+  'Factuur volgt via PEPPOL': ALLE_CODES,
+  'Travel & Hotel (Trein/Vliegtuigtickets/Taxi/bus/etc)': ['01-21 ACCOMMODATIONS - DEVELOPMENT', '01-40 ADMINISTRATIVE EXPENSES - DEVELOPMENT',
+    '35-10 TRAVEL CREW/CAST', '35-11 TRAIN CAST/CREW', '35-40 TAXI', '36-10 ACCOMMODATION CAST/CREW', '58-10 POST PRODUCTION ACCOMMODATION'],
+  'Andere': ['01-50 OTHER EXPENSES DEVELOPMENT/RESEARCH', '21-30 CONSUMABLES CAMERA', '22-60 CONSUMABLES LIGHT', '24-40 CONSUMABLES SOUND',
+    '27-40 COURIERS', '27-50 COPIER/PRINTS', '27-60 PURCHASE OFFICE SUPPLIES', '28-10 CONSTRUCTION MATERIALS', '28-20 PAINTING',
+    '28-30 PURCHASE FURNITURE', '28-40 RENT FURNITURE', '28-50 PURCHASE PROPS', '28-60 RENTAL PROPS', '28-70 SPECIAL EQUIPMENT - ART', '29-10 PURCHASE WARDROBE',
+    '29-60 PURCHASE/RENT MAKE UP', '33-10 PURCHASE EQUIPMENT LOCATIONS']
+};
+/* Toegelaten budgetcodes per categorie; "Ik weet het niet" enkel als er meer dan 1 code mogelijk is */
+const allowedBC = cat => { const c = BC_PER_CAT[cat] || []; return c.length > 1 ? [...c, BC_ONBEKEND] : c; };
+
+/* ================= Vertalingen ================= */
+const SOORT_T = {
+  en: { 'Factuur Belgische leverancier': 'Invoice from Belgian supplier', 'Factuur Europese leverancier': 'Invoice from European supplier', 'Ticket/Bon/Andere': 'Ticket/Receipt/Other' },
+  fr: { 'Factuur Belgische leverancier': 'Facture fournisseur belge', 'Factuur Europese leverancier': 'Facture fournisseur européen', 'Ticket/Bon/Andere': 'Ticket/Reçu/Autre' }
+};
+const CAT_T = {
+  en: {
+    'Autokosten (Benzine/Diesel, Onderhoud)': 'Car expenses (Petrol/Diesel, Maintenance)', 'Telefoon/GSM/Internet/etc': 'Phone/Mobile/Internet/etc',
+    'Maaltijden/Catering/etc': 'Meals/Catering/etc', 'Relatiegeschenken/Hospitality': 'Business gifts/Hospitality', 'Kilometervergoeding': 'Mileage allowance',
+    'Factuur volgt via PEPPOL': 'Invoice follows via PEPPOL', 'Travel & Hotel (Trein/Vliegtuigtickets/Taxi/bus/etc)': 'Travel & Hotel (Train/Plane tickets/Taxi/Bus/etc)', 'Andere': 'Other'
+  },
+  fr: {
+    'Autokosten (Benzine/Diesel, Onderhoud)': 'Frais de voiture (Essence/Diesel, Entretien)', 'Telefoon/GSM/Internet/etc': 'Téléphone/GSM/Internet/etc',
+    'Maaltijden/Catering/etc': 'Repas/Catering/etc', 'Relatiegeschenken/Hospitality': "Cadeaux d'affaires/Hospitalité", 'Kilometervergoeding': 'Indemnité kilométrique',
+    'Factuur volgt via PEPPOL': 'Facture suit via PEPPOL', 'Travel & Hotel (Trein/Vliegtuigtickets/Taxi/bus/etc)': "Voyage & Hôtel (Train/Billets d'avion/Taxi/Bus/etc)", 'Andere': 'Autre'
+  }
+};
+const I18N = {
+  nl: {
+    appTitle: 'Onkostennota', docTitle: 'Onkostennota Lunanime', fileName: 'Onkostennota Lunanime', toReimburse: 'Te vergoeden',
+    installTitle: 'Installeer als app', installBtn: 'Installeren', close: 'Sluiten', installed: 'App geïnstalleerd',
+    'inst.prompt': 'Zet de onkostennota als app met één icoon op je toestel. Werkt ook offline.',
+    'inst.ios': 'Tik op <b>Deel</b> <span aria-hidden="true">⬆︎</span> en kies <b>Zet op beginscherm</b>.',
+    'inst.iosOther': 'Open deze pagina in <b>Safari</b>, tik op <b>Deel</b> en kies <b>Zet op beginscherm</b>.',
+    'inst.macSafari': 'Kies in de menubalk <b>Archief → Voeg toe aan Dock</b>.',
+    'inst.firefox': 'Firefox kan geen apps installeren. Open deze pagina in <b>Chrome</b>, <b>Edge</b> of (op Mac) <b>Safari</b>.',
+    'inst.android': 'Tik in het browsermenu <b>⋮</b> op <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.',
+    'inst.generic': 'Klik in de adresbalk op het installatie-icoon, of kies in het browsermenu <b>App installeren</b>.',
+    'help.title': 'Hoe werkt het?',
+    'help.1': 'Vul bovenaan je <b>gegevens</b> in. Ze blijven bewaard op dit toestel.',
+    'help.2': 'Vul per onkost één <b>lijn</b> in: kies eerst de <b>soort</b>, dan de <b>categorie</b> en de <b>budgetcode</b>. Pas daarna kan je een bedrag (of km) ingeven. Twijfel je over de budgetcode? Kies dan <b>Ik weet het niet</b>.',
+    'help.3': 'Voeg op het einde van de lijn het <b>bewijsstuk</b> toe: een bestand (foto of PDF) of een foto met de camera. Dit is verplicht, behalve bij <b>Kilometervergoeding</b>.',
+    'help.4': 'Bij <b>Kilometervergoeding</b> (soort Ticket/Bon/Andere) vul je enkel de km in en het traject (van – naar). Het bedrag = km × kilometervergoeding uit je gegevens.',
+    'help.5': 'Klaar? Klik op <b>Overzicht genereren</b>. Je krijgt één PDF met het overzicht en alle bonnetjes als bijlage. Mail die PDF naar <b>lun@lumiere.be</b>.',
+    'help.note': 'Maximaal 30 lijnen per nota. Je gegevens en bonnetjes worden enkel lokaal op dit toestel bewaard, nooit op een server. Installeer de app (zie boven) om ze met één icoon te starten; daarna werkt ze ook zonder internet.',
+    'hdr.title': 'Gegevens', 'hdr.naam': 'Naam medewerker *', 'hdr.naamPh': 'Voor- en achternaam', 'hdr.project': 'Project *', 'hdr.projectPh': 'Kies het project…',
+    'hdr.periode': 'Periode *', 'hdr.periodePh': 'Bv. november 2026', 'hdr.datum': 'Datum indiening *', 'hdr.iban': 'Rekeningnummer (IBAN) *',
+    'hdr.tarief': 'Kilometervergoeding (€/km)', 'hdr.tariefPh': 'Bv. 0,4280', 'hdr.tariefHint': 'Enkel nodig bij lijnen met Kilometervergoeding.',
+    'hdr.ibanBad': 'Dit IBAN-nummer lijkt niet te kloppen.', 'st.todo': 'Nog aan te vullen', 'st.ok': 'OK',
+    'lines.title': 'Onkostenlijnen', 'col.nr': 'Nr', 'col.datum': 'Datum', 'col.soort': 'Soort', 'col.cat': 'Categorie', 'col.soortcat': 'Soort / categorie', 'col.bc': 'Budgetcode',
+    'col.omschr': 'Omschrijving', 'col.lev': 'Leverancier / traject', 'col.bedrag': 'Bedrag incl. BTW (€)', 'col.km': 'Km', 'col.tv': 'Te vergoeden', 'col.tvEur': 'Te vergoeden (€)',
+    'col.bijlage': 'Bijlage', 'col.bijlageNr': 'Bijlage nr.',
+    'lines.empty': 'Nog geen lijnen. Vul hieronder je eerste onkost in.', 'lines.err': 'fout', 'lines.noRate': '€/km ontbreekt', 'lines.files': '{n} best.',
+    'btn.edit': 'Wijzigen', 'btn.delete': 'Verwijderen', total: 'TOTAAL', attachments: 'Bijlagen',
+    'ed.new': 'Nieuwe onkost', 'ed.edit': 'Lijn wijzigen', 'ed.line': 'Lijn {n}', 'ed.full': 'Je hebt het maximum van 30 lijnen bereikt. Maak een tweede onkostennota voor bijkomende onkosten.',
+    'f.datum': 'Datum *', 'f.soort': 'Soort *', 'f.cat': 'Categorie *', 'f.bc': 'Budgetcode *', 'f.omschr': 'Omschrijving *', 'f.omschrPh': 'Waarvoor was de uitgave?',
+    'f.lev': 'Leverancier', 'f.levPh': 'Winkel, restaurant, …', 'f.traject': 'Traject (van – naar)', 'f.trajectPh': 'Bv. Gent – Brussel – Gent',
+    'f.bedrag': 'Bedrag incl. BTW (€) *', 'f.bedragHint': 'Totaalbedrag op het bewijsstuk, BTW inbegrepen.', 'f.bedragWait': 'Kies eerst soort, categorie en budgetcode',
+    'f.km': 'Km *', 'f.tv': 'Te vergoeden (€)', 'f.tvNoRate': 'Vul €/km in bij Gegevens',
+    'sel.soort': 'Kies de soort…', 'sel.cat': 'Kies de categorie…', 'sel.catWait': '— kies eerst de soort —', 'sel.bc': 'Kies de budgetcode…', 'sel.bcWait': '— kies eerst de categorie —',
+    'bc.unknown': 'Ik weet het niet',
+    'hint.catWait': 'Kies eerst de soort.', 'hint.catBE': "Bij Factuur Belgische leverancier: enkel 'Factuur volgt via PEPPOL'.", 'hint.catEU': "Bij Factuur Europese leverancier: enkel 'Andere'.",
+    'hint.catDep': 'De keuzes hangen af van de soort.', 'hint.bcWait': 'Kies eerst de categorie.', 'hint.bcOne': 'Voor deze categorie is er maar één budgetcode.',
+    'hint.bc': 'Enkel de budgetcodes van de gekozen categorie zijn toegelaten. Twijfel je? Kies "Ik weet het niet".',
+    'att.title': 'Bewijsstuk', 'att.req': '(verplicht)', 'att.opt': '(optioneel bij Kilometervergoeding)',
+    'att.hint': 'Voeg het bonnetje of de factuur toe: een foto of PDF van je toestel, of neem meteen een foto.',
+    'btn.file': 'Bestand kiezen', 'btn.photo': 'Foto nemen', 'att.busy': 'Bezig met verwerken…', 'att.remove': 'Verwijderen',
+    'btn.clear': 'Leegmaken', 'btn.cancel': 'Annuleren', 'btn.save': 'Lijn opslaan', 'btn.saveEdit': 'Wijziging opslaan',
+    'sum.title': 'Overzicht per categorie', 'sum.none': 'Geen lijnen', 'sum.bad': '{n} lijn(en) met fout', 'sum.ok': 'Controle OK', 'sum.total': 'Totaal', 'sum.unknown': '{n}× budgetcode onbekend',
+    'btn.reset': 'Nieuwe nota (alles wissen)', 'btn.pdf': 'Overzicht genereren (PDF)',
+    'pdf.busy': 'PDF wordt gemaakt…', 'pdf.ready': 'De PDF is klaar.', 'pdf.mail': 'Sla de PDF op en mail hem naar {mail}.', 'pdf.save': 'PDF opslaan', 'pdf.open': 'Openen', 'pdf.share': 'Delen…',
+    'pdf.fail': 'De PDF kon niet gemaakt worden:', 'pdf.title': 'ONKOSTENNOTA', 'pdf.sign': 'Handtekening medewerker', 'pdf.approved': 'Goedgekeurd door (naam + handtekening)',
+    'pdf.date': 'Datum:', 'pdf.attachment': 'Bijlage', 'pdf.line': 'Lijn', 'pdf.page': 'Pagina {i} / {n}', 'pdf.p': 'p.', 'pdf.missingFile': 'Bijlage van lijn {n} ({name}) is niet meer gevonden op dit toestel. Voeg ze opnieuw toe.',
+    'toast.saved': 'Lijn {n} opgeslagen', 'toast.updated': 'Lijn {n} bijgewerkt', 'toast.reset': 'Nieuwe onkostennota gestart',
+    'confirm.clear': 'Deze lijn leegmaken?', 'confirm.lose': 'De lijn die je nu aan het invullen bent gaat verloren. Doorgaan?',
+    'confirm.delete': 'Lijn {n} verwijderen (inclusief bewijsstuk)?', 'confirm.reset': 'Alle lijnen en bewijsstukken van deze nota wissen? Je gegevens (naam, IBAN, …) blijven bewaard.',
+    'err.datum': 'Datum ontbreekt.', 'err.datumBad': 'Geef een geldige datum in (DD/MM/JJJJ).', 'err.soort': 'Soort ontbreekt.', 'err.cat': 'Categorie ontbreekt.',
+    'err.catMismatch': 'Categorie past niet bij soort.', 'err.bc': 'Budgetcode ontbreekt.', 'err.bcMismatch': 'Budgetcode past niet bij categorie.', 'err.omschr': 'Omschrijving ontbreekt.',
+    'err.kmOnly': 'Bij kilometers enkel Km invullen.', 'err.kmNotAllowed': 'Km enkel bij Kilometervergoeding.', 'err.kmMissing': 'Km ontbreekt.', 'err.kmBad': 'Km moet een getal groter dan 0 zijn.',
+    'err.bedrag': 'Bedrag ontbreekt.', 'err.bedragBad': 'Bedrag is geen geldig getal.', 'err.file': 'Bewijsstuk niet toegevoegd.',
+    'hdrErr.naam': 'Naam medewerker ontbreekt.', 'hdrErr.project': 'Project ontbreekt.', 'hdrErr.periode': 'Periode ontbreekt.', 'hdrErr.datum': 'Datum indiening ontbreekt.',
+    'hdrErr.iban': 'Rekeningnummer (IBAN) ontbreekt.', 'hdrErr.ibanBad': 'Rekeningnummer (IBAN) is niet geldig.',
+    'hdrErr.tarief': 'Kilometervergoeding (€/km) ontbreekt — nodig voor lijnen met Kilometervergoeding.', 'hdrErr.tariefBad': 'Kilometervergoeding (€/km) is geen geldig getal.',
+    'gen.hdr': 'Gegevens: ', 'gen.line': 'Lijn {n}: ', 'gen.noLines': 'Er is nog geen enkele onkostenlijn opgeslagen.',
+    'gen.draft': 'Je bent nog een lijn aan het invullen: sla ze eerst op of maak ze leeg.', 'gen.editing': 'Je bent een lijn aan het wijzigen: sla de wijziging eerst op of annuleer.',
+    'file.notSupported': '"{name}" is geen afbeelding of PDF.', 'file.heic': "\"{name}\": HEIC-foto's kan deze browser niet lezen. Bewaar de foto als JPG of neem een foto via de app.",
+    'file.pwd': '"{name}" is beveiligd met een wachtwoord.', 'file.read': '"{name}" kon niet gelezen worden.',
+    'cam.none': 'Geen camera beschikbaar of toegang geweigerd. Kies een bestand.',
+    'noStore': 'Let op: je browser bewaart niets tussen sessies (privémodus?). Rond de nota af voor je de pagina sluit.',
+    'noPdfLib': 'De PDF-module kon niet geladen worden. Herlaad de pagina.'
+  },
+  en: {
+    appTitle: 'Expense report', docTitle: 'Expense report Lunanime', fileName: 'Expense report Lunanime', toReimburse: 'To be reimbursed',
+    installTitle: 'Install as app', installBtn: 'Install', close: 'Close', installed: 'App installed',
+    'inst.prompt': 'Put the expense report on your device as an app with one icon. Also works offline.',
+    'inst.ios': 'Tap <b>Share</b> <span aria-hidden="true">⬆︎</span> and choose <b>Add to Home Screen</b>.',
+    'inst.iosOther': 'Open this page in <b>Safari</b>, tap <b>Share</b> and choose <b>Add to Home Screen</b>.',
+    'inst.macSafari': 'In the menu bar choose <b>File → Add to Dock</b>.',
+    'inst.firefox': 'Firefox cannot install apps. Open this page in <b>Chrome</b>, <b>Edge</b> or (on Mac) <b>Safari</b>.',
+    'inst.android': 'In the browser menu <b>⋮</b> tap <b>Install app</b> or <b>Add to Home screen</b>.',
+    'inst.generic': 'Click the install icon in the address bar, or choose <b>Install app</b> in the browser menu.',
+    'help.title': 'How does it work?',
+    'help.1': 'Fill in your <b>details</b> at the top. They are kept on this device.',
+    'help.2': 'Enter one <b>line</b> per expense: first choose the <b>type</b>, then the <b>category</b> and the <b>budget code</b>. Only then can you enter an amount (or km). Not sure about the budget code? Choose <b>I don\'t know</b>.',
+    'help.3': 'At the end of the line, add the <b>receipt</b>: a file (photo or PDF) or a photo taken with the camera. This is required, except for <b>Mileage allowance</b>.',
+    'help.4': 'For <b>Mileage allowance</b> (type Ticket/Receipt/Other) only enter the km and the route (from – to). The amount = km × mileage rate from your details.',
+    'help.5': 'Done? Click <b>Generate summary</b>. You get one PDF with the summary and all receipts attached. Email that PDF to <b>lun@lumiere.be</b>.',
+    'help.note': 'Maximum 30 lines per report. Your details and receipts are only stored locally on this device, never on a server. Install the app (see above) to start it with one icon; it then also works without internet.',
+    'hdr.title': 'Your details', 'hdr.naam': 'Employee name *', 'hdr.naamPh': 'First and last name', 'hdr.project': 'Project *', 'hdr.projectPh': 'Choose the project…',
+    'hdr.periode': 'Period *', 'hdr.periodePh': 'E.g. November 2026', 'hdr.datum': 'Submission date *', 'hdr.iban': 'Bank account (IBAN) *',
+    'hdr.tarief': 'Mileage rate (€/km)', 'hdr.tariefPh': 'E.g. 0.4280', 'hdr.tariefHint': 'Only needed for mileage allowance lines.',
+    'hdr.ibanBad': 'This IBAN does not seem to be valid.', 'st.todo': 'Incomplete', 'st.ok': 'OK',
+    'lines.title': 'Expense lines', 'col.nr': 'No.', 'col.datum': 'Date', 'col.soort': 'Type', 'col.cat': 'Category', 'col.soortcat': 'Type / category', 'col.bc': 'Budget code',
+    'col.omschr': 'Description', 'col.lev': 'Supplier / route', 'col.bedrag': 'Amount incl. VAT (€)', 'col.km': 'Km', 'col.tv': 'To reimburse', 'col.tvEur': 'To reimburse (€)',
+    'col.bijlage': 'Attachment', 'col.bijlageNr': 'Attachment no.',
+    'lines.empty': 'No lines yet. Enter your first expense below.', 'lines.err': 'error', 'lines.noRate': '€/km missing', 'lines.files': '{n} files',
+    'btn.edit': 'Edit', 'btn.delete': 'Delete', total: 'TOTAL', attachments: 'Attachments',
+    'ed.new': 'New expense', 'ed.edit': 'Edit line', 'ed.line': 'Line {n}', 'ed.full': 'You have reached the maximum of 30 lines. Create a second expense report for additional expenses.',
+    'f.datum': 'Date *', 'f.soort': 'Type *', 'f.cat': 'Category *', 'f.bc': 'Budget code *', 'f.omschr': 'Description *', 'f.omschrPh': 'What was the expense for?',
+    'f.lev': 'Supplier', 'f.levPh': 'Shop, restaurant, …', 'f.traject': 'Route (from – to)', 'f.trajectPh': 'E.g. Ghent – Brussels – Ghent',
+    'f.bedrag': 'Amount incl. VAT (€) *', 'f.bedragHint': 'Total amount on the receipt, VAT included.', 'f.bedragWait': 'Choose type, category and budget code first',
+    'f.km': 'Km *', 'f.tv': 'To reimburse (€)', 'f.tvNoRate': 'Enter €/km in your details',
+    'sel.soort': 'Choose the type…', 'sel.cat': 'Choose the category…', 'sel.catWait': '— choose the type first —', 'sel.bc': 'Choose the budget code…', 'sel.bcWait': '— choose the category first —',
+    'bc.unknown': "I don't know",
+    'hint.catWait': 'Choose the type first.', 'hint.catBE': "For Invoice from Belgian supplier: only 'Invoice follows via PEPPOL'.", 'hint.catEU': "For Invoice from European supplier: only 'Other'.",
+    'hint.catDep': 'The choices depend on the type.', 'hint.bcWait': 'Choose the category first.', 'hint.bcOne': 'There is only one budget code for this category.',
+    'hint.bc': 'Only the budget codes of the chosen category are allowed. Not sure? Choose "I don\'t know".',
+    'att.title': 'Receipt', 'att.req': '(required)', 'att.opt': '(optional for mileage allowance)',
+    'att.hint': 'Add the receipt or invoice: a photo or PDF from your device, or take a photo right away.',
+    'btn.file': 'Choose file', 'btn.photo': 'Take photo', 'att.busy': 'Processing…', 'att.remove': 'Remove',
+    'btn.clear': 'Clear', 'btn.cancel': 'Cancel', 'btn.save': 'Save line', 'btn.saveEdit': 'Save changes',
+    'sum.title': 'Summary by category', 'sum.none': 'No lines', 'sum.bad': '{n} line(s) with errors', 'sum.ok': 'Check OK', 'sum.total': 'Total', 'sum.unknown': '{n}× budget code unknown',
+    'btn.reset': 'New report (clear all)', 'btn.pdf': 'Generate summary (PDF)',
+    'pdf.busy': 'Creating PDF…', 'pdf.ready': 'The PDF is ready.', 'pdf.mail': 'Save the PDF and email it to {mail}.', 'pdf.save': 'Save PDF', 'pdf.open': 'Open', 'pdf.share': 'Share…',
+    'pdf.fail': 'The PDF could not be created:', 'pdf.title': 'EXPENSE REPORT', 'pdf.sign': 'Employee signature', 'pdf.approved': 'Approved by (name + signature)',
+    'pdf.date': 'Date:', 'pdf.attachment': 'Attachment', 'pdf.line': 'Line', 'pdf.page': 'Page {i} / {n}', 'pdf.p': 'p.', 'pdf.missingFile': 'The attachment of line {n} ({name}) can no longer be found on this device. Please add it again.',
+    'toast.saved': 'Line {n} saved', 'toast.updated': 'Line {n} updated', 'toast.reset': 'New expense report started',
+    'confirm.clear': 'Clear this line?', 'confirm.lose': 'The line you are filling in will be lost. Continue?',
+    'confirm.delete': 'Delete line {n} (including receipt)?', 'confirm.reset': 'Delete all lines and receipts of this report? Your details (name, IBAN, …) are kept.',
+    'err.datum': 'Date is missing.', 'err.datumBad': 'Enter a valid date (DD/MM/YYYY).', 'err.soort': 'Type is missing.', 'err.cat': 'Category is missing.',
+    'err.catMismatch': 'Category does not match the type.', 'err.bc': 'Budget code is missing.', 'err.bcMismatch': 'Budget code does not match the category.', 'err.omschr': 'Description is missing.',
+    'err.kmOnly': 'For mileage only enter Km.', 'err.kmNotAllowed': 'Km only for mileage allowance.', 'err.kmMissing': 'Km is missing.', 'err.kmBad': 'Km must be a number greater than 0.',
+    'err.bedrag': 'Amount is missing.', 'err.bedragBad': 'Amount is not a valid number.', 'err.file': 'Receipt not added.',
+    'hdrErr.naam': 'Employee name is missing.', 'hdrErr.project': 'Project is missing.', 'hdrErr.periode': 'Period is missing.', 'hdrErr.datum': 'Submission date is missing.',
+    'hdrErr.iban': 'Bank account (IBAN) is missing.', 'hdrErr.ibanBad': 'Bank account (IBAN) is not valid.',
+    'hdrErr.tarief': 'Mileage rate (€/km) is missing — needed for mileage allowance lines.', 'hdrErr.tariefBad': 'Mileage rate (€/km) is not a valid number.',
+    'gen.hdr': 'Details: ', 'gen.line': 'Line {n}: ', 'gen.noLines': 'No expense line has been saved yet.',
+    'gen.draft': 'You are still filling in a line: save or clear it first.', 'gen.editing': 'You are editing a line: save or cancel the change first.',
+    'file.notSupported': '"{name}" is not an image or PDF.', 'file.heic': '"{name}": this browser cannot read HEIC photos. Save the photo as JPG or take a photo via the app.',
+    'file.pwd': '"{name}" is password protected.', 'file.read': '"{name}" could not be read.',
+    'cam.none': 'No camera available or access denied. Choose a file.',
+    'noStore': 'Note: your browser does not keep anything between sessions (private mode?). Finish the report before closing the page.',
+    'noPdfLib': 'The PDF module could not be loaded. Please reload the page.'
+  },
+  fr: {
+    appTitle: 'Note de frais', docTitle: 'Note de frais Lunanime', fileName: 'Note de frais Lunanime', toReimburse: 'À rembourser',
+    installTitle: "Installer comme app", installBtn: 'Installer', close: 'Fermer', installed: 'App installée',
+    'inst.prompt': "Placez la note de frais comme app avec une seule icône sur votre appareil. Fonctionne aussi hors ligne.",
+    'inst.ios': 'Touchez <b>Partager</b> <span aria-hidden="true">⬆︎</span> et choisissez <b>Sur l\'écran d\'accueil</b>.',
+    'inst.iosOther': 'Ouvrez cette page dans <b>Safari</b>, touchez <b>Partager</b> et choisissez <b>Sur l\'écran d\'accueil</b>.',
+    'inst.macSafari': 'Dans la barre de menus, choisissez <b>Fichier → Ajouter au Dock</b>.',
+    'inst.firefox': 'Firefox ne peut pas installer d\'apps. Ouvrez cette page dans <b>Chrome</b>, <b>Edge</b> ou (sur Mac) <b>Safari</b>.',
+    'inst.android': 'Dans le menu du navigateur <b>⋮</b>, touchez <b>Installer l\'application</b> ou <b>Ajouter à l\'écran d\'accueil</b>.',
+    'inst.generic': 'Cliquez sur l\'icône d\'installation dans la barre d\'adresse, ou choisissez <b>Installer l\'application</b> dans le menu du navigateur.',
+    'help.title': 'Comment ça marche ?',
+    'help.1': 'Complétez vos <b>données</b> en haut. Elles restent enregistrées sur cet appareil.',
+    'help.2': 'Saisissez une <b>ligne</b> par dépense : choisissez d\'abord le <b>type</b>, puis la <b>catégorie</b> et le <b>code budgétaire</b>. Ensuite seulement, vous pouvez saisir un montant (ou des km). Vous hésitez sur le code budgétaire ? Choisissez <b>Je ne sais pas</b>.',
+    'help.3': 'À la fin de la ligne, ajoutez le <b>justificatif</b> : un fichier (photo ou PDF) ou une photo prise avec l\'appareil photo. C\'est obligatoire, sauf pour l\'<b>Indemnité kilométrique</b>.',
+    'help.4': 'Pour l\'<b>Indemnité kilométrique</b> (type Ticket/Reçu/Autre), saisissez uniquement les km et le trajet (de – à). Le montant = km × indemnité kilométrique de vos données.',
+    'help.5': 'Terminé ? Cliquez sur <b>Générer le récapitulatif</b>. Vous obtenez un seul PDF avec le récapitulatif et tous les justificatifs en annexe. Envoyez ce PDF par e-mail à <b>lun@lumiere.be</b>.',
+    'help.note': 'Maximum 30 lignes par note. Vos données et justificatifs sont uniquement enregistrés localement sur cet appareil, jamais sur un serveur. Installez l\'app (voir ci-dessus) pour la lancer avec une seule icône ; elle fonctionne ensuite aussi sans internet.',
+    'hdr.title': 'Vos données', 'hdr.naam': 'Nom du collaborateur *', 'hdr.naamPh': 'Prénom et nom', 'hdr.project': 'Projet *', 'hdr.projectPh': 'Choisissez le projet…',
+    'hdr.periode': 'Période *', 'hdr.periodePh': 'P.ex. novembre 2026', 'hdr.datum': 'Date de soumission *', 'hdr.iban': 'Numéro de compte (IBAN) *',
+    'hdr.tarief': 'Indemnité kilométrique (€/km)', 'hdr.tariefPh': 'P.ex. 0,4280', 'hdr.tariefHint': 'Uniquement nécessaire pour les lignes d\'indemnité kilométrique.',
+    'hdr.ibanBad': 'Ce numéro IBAN ne semble pas correct.', 'st.todo': 'À compléter', 'st.ok': 'OK',
+    'lines.title': 'Lignes de frais', 'col.nr': 'N°', 'col.datum': 'Date', 'col.soort': 'Type', 'col.cat': 'Catégorie', 'col.soortcat': 'Type / catégorie', 'col.bc': 'Code budgétaire',
+    'col.omschr': 'Description', 'col.lev': 'Fournisseur / trajet', 'col.bedrag': 'Montant TVAC (€)', 'col.km': 'Km', 'col.tv': 'À rembourser', 'col.tvEur': 'À rembourser (€)',
+    'col.bijlage': 'Annexe', 'col.bijlageNr': 'Annexe n°',
+    'lines.empty': 'Pas encore de lignes. Saisissez votre première dépense ci-dessous.', 'lines.err': 'erreur', 'lines.noRate': '€/km manquant', 'lines.files': '{n} fichiers',
+    'btn.edit': 'Modifier', 'btn.delete': 'Supprimer', total: 'TOTAL', attachments: 'Annexes',
+    'ed.new': 'Nouvelle dépense', 'ed.edit': 'Modifier la ligne', 'ed.line': 'Ligne {n}', 'ed.full': 'Vous avez atteint le maximum de 30 lignes. Créez une deuxième note de frais pour les dépenses supplémentaires.',
+    'f.datum': 'Date *', 'f.soort': 'Type *', 'f.cat': 'Catégorie *', 'f.bc': 'Code budgétaire *', 'f.omschr': 'Description *', 'f.omschrPh': 'À quoi correspondait la dépense ?',
+    'f.lev': 'Fournisseur', 'f.levPh': 'Magasin, restaurant, …', 'f.traject': 'Trajet (de – à)', 'f.trajectPh': 'P.ex. Gand – Bruxelles – Gand',
+    'f.bedrag': 'Montant TVAC (€) *', 'f.bedragHint': 'Montant total du justificatif, TVA comprise.', 'f.bedragWait': 'Choisissez d\'abord type, catégorie et code budgétaire',
+    'f.km': 'Km *', 'f.tv': 'À rembourser (€)', 'f.tvNoRate': 'Indiquez €/km dans vos données',
+    'sel.soort': 'Choisissez le type…', 'sel.cat': 'Choisissez la catégorie…', 'sel.catWait': '— choisissez d\'abord le type —', 'sel.bc': 'Choisissez le code budgétaire…', 'sel.bcWait': '— choisissez d\'abord la catégorie —',
+    'bc.unknown': 'Je ne sais pas',
+    'hint.catWait': 'Choisissez d\'abord le type.', 'hint.catBE': "Pour Facture fournisseur belge : uniquement 'Facture suit via PEPPOL'.", 'hint.catEU': "Pour Facture fournisseur européen : uniquement 'Autre'.",
+    'hint.catDep': 'Les choix dépendent du type.', 'hint.bcWait': 'Choisissez d\'abord la catégorie.', 'hint.bcOne': 'Il n\'y a qu\'un seul code budgétaire pour cette catégorie.',
+    'hint.bc': 'Seuls les codes budgétaires de la catégorie choisie sont autorisés. Vous hésitez ? Choisissez « Je ne sais pas ».',
+    'att.title': 'Justificatif', 'att.req': '(obligatoire)', 'att.opt': '(facultatif pour l\'indemnité kilométrique)',
+    'att.hint': 'Ajoutez le ticket ou la facture : une photo ou un PDF de votre appareil, ou prenez directement une photo.',
+    'btn.file': 'Choisir un fichier', 'btn.photo': 'Prendre une photo', 'att.busy': 'Traitement en cours…', 'att.remove': 'Supprimer',
+    'btn.clear': 'Effacer', 'btn.cancel': 'Annuler', 'btn.save': 'Enregistrer la ligne', 'btn.saveEdit': 'Enregistrer les modifications',
+    'sum.title': 'Récapitulatif par catégorie', 'sum.none': 'Aucune ligne', 'sum.bad': '{n} ligne(s) avec erreur', 'sum.ok': 'Contrôle OK', 'sum.total': 'Total', 'sum.unknown': '{n}× code budgétaire inconnu',
+    'btn.reset': 'Nouvelle note (tout effacer)', 'btn.pdf': 'Générer le récapitulatif (PDF)',
+    'pdf.busy': 'Création du PDF…', 'pdf.ready': 'Le PDF est prêt.', 'pdf.mail': 'Enregistrez le PDF et envoyez-le par e-mail à {mail}.', 'pdf.save': 'Enregistrer le PDF', 'pdf.open': 'Ouvrir', 'pdf.share': 'Partager…',
+    'pdf.fail': 'Le PDF n\'a pas pu être créé :', 'pdf.title': 'NOTE DE FRAIS', 'pdf.sign': 'Signature du collaborateur', 'pdf.approved': 'Approuvé par (nom + signature)',
+    'pdf.date': 'Date :', 'pdf.attachment': 'Annexe', 'pdf.line': 'Ligne', 'pdf.page': 'Page {i} / {n}', 'pdf.p': 'p.', 'pdf.missingFile': 'L\'annexe de la ligne {n} ({name}) est introuvable sur cet appareil. Ajoutez-la à nouveau.',
+    'toast.saved': 'Ligne {n} enregistrée', 'toast.updated': 'Ligne {n} mise à jour', 'toast.reset': 'Nouvelle note de frais commencée',
+    'confirm.clear': 'Effacer cette ligne ?', 'confirm.lose': 'La ligne que vous êtes en train de remplir sera perdue. Continuer ?',
+    'confirm.delete': 'Supprimer la ligne {n} (justificatif compris) ?', 'confirm.reset': 'Supprimer toutes les lignes et justificatifs de cette note ? Vos données (nom, IBAN, …) sont conservées.',
+    'err.datum': 'La date manque.', 'err.datumBad': 'Saisissez une date valide (JJ/MM/AAAA).', 'err.soort': 'Le type manque.', 'err.cat': 'La catégorie manque.',
+    'err.catMismatch': 'La catégorie ne correspond pas au type.', 'err.bc': 'Le code budgétaire manque.', 'err.bcMismatch': 'Le code budgétaire ne correspond pas à la catégorie.', 'err.omschr': 'La description manque.',
+    'err.kmOnly': 'Pour les kilomètres, saisissez uniquement les km.', 'err.kmNotAllowed': 'Km uniquement pour l\'indemnité kilométrique.', 'err.kmMissing': 'Les km manquent.', 'err.kmBad': 'Les km doivent être un nombre supérieur à 0.',
+    'err.bedrag': 'Le montant manque.', 'err.bedragBad': 'Le montant n\'est pas un nombre valide.', 'err.file': 'Justificatif non ajouté.',
+    'hdrErr.naam': 'Le nom du collaborateur manque.', 'hdrErr.project': 'Le projet manque.', 'hdrErr.periode': 'La période manque.', 'hdrErr.datum': 'La date de soumission manque.',
+    'hdrErr.iban': 'Le numéro de compte (IBAN) manque.', 'hdrErr.ibanBad': 'Le numéro de compte (IBAN) n\'est pas valide.',
+    'hdrErr.tarief': 'L\'indemnité kilométrique (€/km) manque — nécessaire pour les lignes d\'indemnité kilométrique.', 'hdrErr.tariefBad': 'L\'indemnité kilométrique (€/km) n\'est pas un nombre valide.',
+    'gen.hdr': 'Données : ', 'gen.line': 'Ligne {n} : ', 'gen.noLines': 'Aucune ligne de frais n\'a encore été enregistrée.',
+    'gen.draft': 'Vous êtes encore en train de remplir une ligne : enregistrez-la ou effacez-la d\'abord.', 'gen.editing': 'Vous modifiez une ligne : enregistrez ou annulez d\'abord la modification.',
+    'file.notSupported': '« {name} » n\'est pas une image ni un PDF.', 'file.heic': '« {name} » : ce navigateur ne peut pas lire les photos HEIC. Enregistrez la photo en JPG ou prenez une photo via l\'app.',
+    'file.pwd': '« {name} » est protégé par un mot de passe.', 'file.read': '« {name} » n\'a pas pu être lu.',
+    'cam.none': 'Aucun appareil photo disponible ou accès refusé. Choisissez un fichier.',
+    'noStore': 'Attention : votre navigateur ne conserve rien entre les sessions (mode privé ?). Terminez la note avant de fermer la page.',
+    'noPdfLib': 'Le module PDF n\'a pas pu être chargé. Rechargez la page.'
+  }
+};
+const LOCALES = { nl: 'nl-BE', en: 'en-IE', fr: 'fr-BE' };
+let LANG = (() => {
+  const s = localStorage.getItem('lang'); if (s && I18N[s]) return s;
+  const n = (navigator.language || 'nl').slice(0, 2).toLowerCase(); return I18N[n] ? n : 'nl';
+})();
+function t(key, vars) {
+  let s = (I18N[LANG] && I18N[LANG][key]) ?? I18N.nl[key] ?? key;
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.split('{' + k + '}').join(v);
+  return s;
+}
+const noStar = s => s.replace(/\s*\*$/, '');
+const soortLabel = s => (SOORT_T[LANG] && SOORT_T[LANG][s]) || s;
+const catLabel = c => (CAT_T[LANG] && CAT_T[LANG][c]) || c;
+const bcLabel = b => b === BC_ONBEKEND ? t('bc.unknown') : b;
+
+/* ================= Hulpfuncties ================= */
+const $ = id => document.getElementById(id);
+let eur, num, nf2;
+function makeFormatters() {
+  const loc = LOCALES[LANG];
+  eur = new Intl.NumberFormat(loc, { style: 'currency', currency: 'EUR' });
+  num = new Intl.NumberFormat(loc, { maximumFractionDigits: 2 });
+  nf2 = new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+makeFormatters();
+const fmtEur = v => (v == null || isNaN(v)) ? '' : eur.format(v);
+const fmtDate = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+const round2 = v => Math.round(v * 100) / 100;
+const todayIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/* Getallen: aanvaardt 12,50 · 12.50 · 1.234,50 · 1,234.50 */
+function parseNum(s) {
+  if (s == null) return null;
+  s = String(s).trim().replace(/[\s  ']/g, '').replace('€', '');
+  if (!s) return null;
+  const c = s.lastIndexOf(','), d = s.lastIndexOf('.');
+  if (c > -1 && d > -1) s = c > d ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  // enkel punten: "1.500" is in NL/FR duizendtal; enkel komma's: "1,500" is in EN duizendtal
+  else if (d > -1 && LANG !== 'en' && /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  else if (c > -1 && (s.match(/,/g).length > 1 || (LANG === 'en' && /^-?[1-9]\d{0,2}(,\d{3})+$/.test(s)))) s = s.replace(/,/g, '');
+  else if (c > -1) s = s.replace(',', '.');
+  if (!/^-?\d*\.?\d+$/.test(s)) return NaN;
+  return parseFloat(s);
+}
+function ibanValid(s) {
+  s = (s || '').replace(/\s+/g, '').toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s)) return false;
+  const r = s.slice(4) + s.slice(0, 4);
+  let m = 0;
+  for (const ch of r) { const v = /\d/.test(ch) ? ch : String(ch.charCodeAt(0) - 55); for (const d of v) m = (m * 10 + +d) % 97; }
+  return m === 1;
+}
+const fmtIban = s => (s || '').replace(/\s+/g, '').toUpperCase().replace(/(.{4})/g, '$1 ').trim();
+function toast(msg, ms = 2600) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), ms); }
+
+/* ================= Opslag (IndexedDB, enkel lokaal) ================= */
+const DB = {
+  db: null, mem: { kv: new Map(), files: new Map() },
+  open() {
+    return new Promise(res => {
+      try {
+        const rq = indexedDB.open('onkostennota-lunanime', 1);
+        rq.onupgradeneeded = () => { rq.result.createObjectStore('kv'); rq.result.createObjectStore('files'); };
+        rq.onsuccess = () => { this.db = rq.result; res(); };
+        rq.onerror = () => { res(); };
+      } catch (e) { res(); }
+    });
+  },
+  _tx(store, mode, fn) {
+    if (!this.db) return Promise.resolve(fn(null));
+    return new Promise((res, rej) => {
+      const tx = this.db.transaction(store, mode); const st = tx.objectStore(store);
+      const r = fn(st); tx.oncomplete = () => res(r && 'result' in r ? r.result : undefined); tx.onerror = () => rej(tx.error);
+    });
+  },
+  get(store, k) { return this.db ? this._tx(store, 'readonly', st => st.get(k)) : Promise.resolve(this.mem[store].get(k)); },
+  put(store, k, v) { return this.db ? this._tx(store, 'readwrite', st => st.put(v, k)) : Promise.resolve(this.mem[store].set(k, v)); },
+  del(store, k) { return this.db ? this._tx(store, 'readwrite', st => st.delete(k)) : Promise.resolve(this.mem[store].delete(k)); },
+  keys(store) { return this.db ? this._tx(store, 'readonly', st => st.getAllKeys()) : Promise.resolve([...this.mem[store].keys()]); }
+};
+
+/* ================= Toestand ================= */
+const emptyLine = () => ({ id: uid(), datum: '', soort: '', categorie: '', budgetcode: '', omschrijving: '', leverancier: '', bedrag: '', km: '', files: [] });
+let state = {
+  header: { naam: '', project: '', periode: '', datum: todayIso(), iban: '', tarief: '' },
+  lines: [], draft: emptyLine(), editingId: null
+};
+let showDraftErrors = false;
+let saveTimer = null;
+function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => DB.put('kv', 'state', JSON.parse(JSON.stringify(state))).catch(() => { }), 250); }
+
+const tarief = () => { const v = parseNum(state.header.tarief); return (v == null || isNaN(v)) ? null : v; };
+function teVergoeden(l) {
+  if (l.categorie === KM) { const k = parseNum(l.km), r = tarief(); return (k == null || isNaN(k) || r == null) ? null : round2(k * r); }
+  const b = parseNum(l.bedrag); return (b == null || isNaN(b)) ? null : round2(b);
+}
+
+/* Controle per lijn — zelfde regels als kolom "Controle" + gegevensvalidatie in de Excel.
+   Geeft een lijst {k: vertaalsleutel, f: veld-id} terug. */
+function checkLine(l) {
+  const e = [], add = (k, f) => e.push({ k: 'err.' + k, f });
+  const bedrag = parseNum(l.bedrag), km = parseNum(l.km);
+  if (!l.datum) add('datum', 'e_datum');
+  else if (l.datum <= '2000-01-01' || isNaN(new Date(l.datum))) add('datumBad', 'e_datum');
+  if (!l.soort) add('soort', 'e_soort');
+  if (!l.categorie) add('cat', 'e_categorie');
+  else if (l.soort && !(CAT_PER_SOORT[l.soort] || []).includes(l.categorie)) add('catMismatch', 'e_categorie');
+  if (!l.budgetcode) add('bc', 'e_budgetcode');
+  else if (l.categorie && !allowedBC(l.categorie).includes(l.budgetcode)) add('bcMismatch', 'e_budgetcode');
+  if (!l.omschrijving.trim()) add('omschr', 'e_omschrijving');
+  if (l.categorie === KM && bedrag != null) add('kmOnly', 'e_bedrag');
+  if (l.categorie && l.categorie !== KM && km != null) add('kmNotAllowed', 'e_km');
+  if (l.categorie === KM && (km == null || isNaN(km) || km <= 0)) add(km == null ? 'kmMissing' : 'kmBad', 'e_km');
+  if (l.categorie && l.categorie !== KM && bedrag == null) add('bedrag', 'e_bedrag');
+  if (l.categorie !== KM && bedrag != null && isNaN(bedrag)) add('bedragBad', 'e_bedrag');
+  if (l.categorie !== KM && !l.files.length) add('file', 'attachBox');
+  return e;
+}
+
+/* ================= Taal ================= */
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.title = t('docTitle');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  document.querySelectorAll('.lang button').forEach(b => { const on = b.dataset.lang === LANG; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+}
+function setLang(l) {
+  if (!I18N[l]) return;
+  LANG = l; localStorage.setItem('lang', l); makeFormatters();
+  applyStatic(); renderEditorChoices(); renderEditorMeta(); renderEditorErrors(); renderAll(); renderInstall(); renderThumbs();
+  $('g_errors').innerHTML = '';
+  renderView(); langHooks.forEach(fn => fn());
+}
+const langHooks = [];
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+/* ================= Gegevens (hoofding) ================= */
+const HDR = { naam: 'h_naam', project: 'h_project', periode: 'h_periode', datum: 'h_datum', iban: 'h_iban', tarief: 'h_tarief' };
+const PROJECTEN = ['Royal Blood', 'Hormonen'];
+const EXP_MAIL = 'lun@lumiere.be';
+function fillProjects() {
+  const cur = state.header.project;
+  $('h_project').innerHTML = `<option value="">${esc(t('hdr.projectPh'))}</option>` + PROJECTEN.map(p => `<option value="${esc(p)}"${cur === p ? ' selected' : ''}>${esc(p)}</option>`).join('');
+}
+function bindHeader() {
+  fillProjects(); langHooks.push(fillProjects);
+  if (state.header.project && !PROJECTEN.includes(state.header.project)) state.header.project = '';   // oude vrije tekst → opnieuw kiezen
+  for (const [k, id] of Object.entries(HDR)) {
+    const el = $(id); el.value = state.header[k] || '';
+    el.addEventListener('input', () => { state.header[k] = el.value; persist(); renderHeaderStatus(); if (k === 'tarief') { renderLines(); renderEditorCalc(); renderSummary(); } });
+  }
+  $('h_iban').addEventListener('blur', () => { if (ibanValid(state.header.iban)) { state.header.iban = fmtIban(state.header.iban); $('h_iban').value = state.header.iban; persist(); } });
+}
+function headerErrors() {
+  const h = state.header, e = [];
+  if (!h.naam.trim()) e.push('hdrErr.naam');
+  if (!h.project.trim()) e.push('hdrErr.project');
+  if (!h.periode.trim()) e.push('hdrErr.periode');
+  if (!h.datum) e.push('hdrErr.datum');
+  if (!h.iban.trim()) e.push('hdrErr.iban');
+  else if (!ibanValid(h.iban)) e.push('hdrErr.ibanBad');
+  const r = parseNum(h.tarief);
+  if (state.lines.some(l => l.categorie === KM) && (r == null || isNaN(r) || r <= 0)) e.push('hdrErr.tarief');
+  else if (r != null && (isNaN(r) || r < 0)) e.push('hdrErr.tariefBad');
+  return e;
+}
+function renderHeaderStatus() {
+  const e = headerErrors(), p = $('hdrStatus');
+  p.textContent = e.length ? t('st.todo') : t('st.ok'); p.className = 'pill ' + (e.length ? '' : 'ok');
+  const iban = state.header.iban.trim(), msg = $('h_iban_msg');
+  msg.textContent = iban && !ibanValid(iban) ? t('hdr.ibanBad') : '';
+  msg.style.color = 'var(--err)';
+  $('h_iban').classList.toggle('bad', !!iban && !ibanValid(iban));
+}
+
+/* ================= Editor (één lijn) ================= */
+function fillSelect(sel, options, value, placeholder, labelFn = x => x) {
+  sel.innerHTML = `<option value="">${esc(placeholder)}</option>` +
+    options.map(o => `<option value="${esc(o)}"${o === value ? ' selected' : ''}>${esc(labelFn(o))}</option>`).join('');
+}
+function loadEditor() {
+  const d = state.draft;
+  $('e_datum').value = d.datum; $('e_omschrijving').value = d.omschrijving; $('e_leverancier').value = d.leverancier;
+  $('e_bedrag').value = d.bedrag; $('e_km').value = d.km;
+  renderEditorChoices(); renderThumbs(); renderEditorMeta(); renderEditorErrors();
+}
+function renderEditorMeta() {
+  const editing = state.editingId != null;
+  const nr = editing ? state.lines.findIndex(l => l.id === state.editingId) + 1 : state.lines.length + 1;
+  $('editorTitle').textContent = editing ? t('ed.edit') : t('ed.new');
+  $('editorNr').textContent = t('ed.line', { n: nr });
+  $('btnSave').textContent = editing ? t('btn.saveEdit') : t('btn.save');
+  $('btnCancel').textContent = editing ? t('btn.cancel') : t('btn.clear');
+  const full = !editing && state.lines.length >= MAX_LINES;
+  $('editorFull').classList.toggle('hidden', !full); $('editorBody').classList.toggle('hidden', full);
+}
+function renderEditorChoices() {
+  const d = state.draft;
+  // Ongeldige keuzes na wijziging van een bovenliggende keuze wissen (zoals de afhankelijke keuzelijsten in Excel)
+  if (d.categorie && !(CAT_PER_SOORT[d.soort] || []).includes(d.categorie)) d.categorie = '';
+  const cats = CAT_PER_SOORT[d.soort] || [];
+  if (d.soort && cats.length === 1) d.categorie = cats[0];
+  const codes = allowedBC(d.categorie);
+  if (d.budgetcode && !codes.includes(d.budgetcode)) d.budgetcode = '';
+  if (d.categorie && codes.length === 1) d.budgetcode = codes[0];
+
+  fillSelect($('e_soort'), SOORTEN, d.soort, t('sel.soort'), soortLabel);
+  fillSelect($('e_categorie'), cats, d.categorie, d.soort ? t('sel.cat') : t('sel.catWait'), catLabel);
+  fillSelect($('e_budgetcode'), codes, d.budgetcode, d.categorie ? t('sel.bc') : t('sel.bcWait'), bcLabel);
+  $('e_categorie').disabled = !d.soort;
+  $('e_budgetcode').disabled = !d.categorie;
+  $('hint_cat').textContent = !d.soort ? t('hint.catWait') : d.soort === 'Factuur Belgische leverancier' ? t('hint.catBE') : d.soort === 'Factuur Europese leverancier' ? t('hint.catEU') : t('hint.catDep');
+  $('hint_bc').textContent = !d.categorie ? t('hint.bcWait') : codes.length === 1 ? t('hint.bcOne') : t('hint.bc');
+
+  const isKm = d.categorie === KM;
+  if (isKm && d.bedrag) d.bedrag = '';
+  if (!isKm && d.km) d.km = '';
+  $('e_bedrag').value = d.bedrag; $('e_km').value = d.km;
+  $('w_bedrag').classList.toggle('hidden', isKm);
+  $('w_km').classList.toggle('hidden', !isKm);
+  const ready = !!(d.soort && d.categorie && d.budgetcode);
+  $('e_bedrag').disabled = !ready; $('e_km').disabled = !ready;
+  $('e_bedrag').placeholder = ready ? (LANG === 'en' ? '0.00' : '0,00') : t('f.bedragWait');
+  $('l_lev').textContent = isKm ? t('f.traject') : t('f.lev');
+  $('e_leverancier').placeholder = isKm ? t('f.trajectPh') : t('f.levPh');
+  $('attReq').textContent = isKm ? t('att.opt') : t('att.req');
+  renderEditorCalc();
+}
+function renderEditorCalc() {
+  const d = state.draft, v = teVergoeden(d);
+  $('e_tv').textContent = v == null ? (d.categorie === KM && parseNum(d.km) && tarief() == null ? t('f.tvNoRate') : '–') : fmtEur(v);
+}
+function renderEditorErrors() {
+  const e = showDraftErrors ? checkLine(state.draft) : [];
+  $('e_errors').innerHTML = e.length ? '<ul>' + e.map(x => `<li>${esc(t(x.k))}</li>`).join('') + '</ul>' : '';
+  for (const id of ['e_soort', 'e_categorie', 'e_budgetcode', 'e_datum', 'e_omschrijving', 'e_bedrag', 'e_km']) $(id).classList.toggle('bad', e.some(x => x.f === id));
+  $('attachBox').classList.toggle('missing', e.some(x => x.f === 'attachBox'));
+}
+function bindEditor() {
+  const d = () => state.draft;
+  const onField = (id, key, rerenderChoices) => $(id).addEventListener(rerenderChoices ? 'change' : 'input', () => {
+    d()[key] = $(id).value; if (rerenderChoices) renderEditorChoices(); else renderEditorCalc(); renderEditorErrors(); persist();
+  });
+  onField('e_datum', 'datum'); onField('e_omschrijving', 'omschrijving'); onField('e_leverancier', 'leverancier');
+  onField('e_bedrag', 'bedrag'); onField('e_km', 'km');
+  onField('e_soort', 'soort', true); onField('e_categorie', 'categorie', true); onField('e_budgetcode', 'budgetcode', true);
+  $('e_datum').addEventListener('change', () => { d().datum = $('e_datum').value; renderEditorErrors(); persist(); });
+
+  $('btnSave').addEventListener('click', saveDraft);
+  $('btnCancel').addEventListener('click', cancelDraft);
+  $('btnFile').addEventListener('click', () => $('inpFile').click());
+  $('btnCam').addEventListener('click', openCamera);
+  $('inpFile').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
+  $('inpCam').addEventListener('change', e => { addFiles([...e.target.files]); e.target.value = ''; });
+}
+function saveDraft() {
+  const d = state.draft;
+  const e = checkLine(d);
+  if (e.length) { showDraftErrors = true; renderEditorErrors(); $('e_errors').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const clean = { ...d, omschrijving: d.omschrijving.trim(), leverancier: d.leverancier.trim() };
+  if (state.editingId) {
+    const i = state.lines.findIndex(l => l.id === state.editingId);
+    const keep = new Set(clean.files.map(f => f.id));
+    for (const f of state.lines[i].files) if (!keep.has(f.id)) DB.del('files', f.id);
+    state.lines[i] = clean; toast(t('toast.updated', { n: i + 1 }));
+  } else {
+    if (state.lines.length >= MAX_LINES) return;
+    state.lines.push(clean); toast(t('toast.saved', { n: state.lines.length }));
+  }
+  const next = emptyLine(); next.datum = clean.datum;
+  state.draft = next; state.editingId = null; showDraftErrors = false;
+  persist(); loadEditor(); renderAll(); hidePdfResult();
+  $('editorCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function cancelDraft() {
+  const editing = state.editingId;
+  if (editing) {
+    const orig = state.lines.find(l => l.id === editing);
+    const origIds = new Set(orig.files.map(f => f.id));
+    for (const f of state.draft.files) if (!origIds.has(f.id)) DB.del('files', f.id);
+  } else {
+    if ((state.draft.files.length || state.draft.omschrijving || state.draft.bedrag) && !confirm(t('confirm.clear'))) return;
+    for (const f of state.draft.files) DB.del('files', f.id);
+  }
+  state.draft = emptyLine(); state.editingId = null; showDraftErrors = false;
+  persist(); loadEditor(); renderLines();
+}
+function editLine(id) {
+  if (state.editingId === id) return;
+  const d = state.draft;
+  if (!state.editingId && (d.files.length || d.omschrijving || d.bedrag || d.km) && !confirm(t('confirm.lose'))) return;
+  if (!state.editingId) for (const f of d.files) DB.del('files', f.id);
+  const l = state.lines.find(x => x.id === id);
+  state.draft = JSON.parse(JSON.stringify(l)); state.editingId = id; showDraftErrors = true;
+  persist(); loadEditor(); renderLines();
+  $('editorCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function deleteLine(id) {
+  const i = state.lines.findIndex(l => l.id === id);
+  if (!confirm(t('confirm.delete', { n: i + 1 }))) return;
+  for (const f of state.lines[i].files) DB.del('files', f.id);
+  state.lines.splice(i, 1);
+  if (state.editingId === id) { state.draft = emptyLine(); state.editingId = null; showDraftErrors = false; loadEditor(); }
+  persist(); renderAll(); renderEditorMeta(); hidePdfResult();
+}
+
+/* ================= Bijlagen ================= */
+const thumbUrls = new Map();
+async function thumbUrl(f) {
+  if (thumbUrls.has(f.id)) return thumbUrls.get(f.id);
+  const rec = await DB.get('files', f.id); if (!rec) return null;
+  const u = URL.createObjectURL(rec.blob); thumbUrls.set(f.id, u); return u;
+}
+async function renderThumbs() {
+  const box = $('thumbs'); box.innerHTML = '';
+  for (const f of state.draft.files) {
+    const el = document.createElement('div'); el.className = 'thumb';
+    if (f.type === 'application/pdf') el.innerHTML = `<div class="pdf">PDF</div><div class="nm">${esc(f.name)}</div><div>${f.pages || ''} ${t('pdf.p')}</div>`;
+    else { const u = await thumbUrl(f); el.innerHTML = u ? `<img alt="" src="${u}">` : `<div class="nm">${esc(f.name)}</div>`; }
+    const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.title = t('att.remove'); x.setAttribute('aria-label', t('att.remove')); x.textContent = '×';
+    x.onclick = () => removeFile(f.id);
+    el.appendChild(x);
+    el.addEventListener('click', async ev => { if (ev.target === x) return; const u = await thumbUrl(f); if (u) window.open(u, '_blank'); });
+    box.appendChild(el);
+  }
+}
+function removeFile(id) {
+  const d = state.draft; d.files = d.files.filter(f => f.id !== id);
+  const inSaved = state.lines.some(l => l.files.some(f => f.id === id));
+  if (!inSaved) DB.del('files', id);
+  persist(); renderThumbs(); renderEditorErrors();
+}
+function loadImage(url) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('img')); i.src = url; }); }
+function canvasToJpeg(canvas, q = 0.85) { return new Promise(res => canvas.toBlob(res, 'image/jpeg', q)); }
+async function processImage(blob) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await loadImage(url);
+    const max = 2200, s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth * s), h = Math.round(img.naturalHeight * s);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+    return { blob: await canvasToJpeg(c), type: 'image/jpeg', w, h };
+  } finally { URL.revokeObjectURL(url); }
+}
+let pdfjsReady = null;
+function loadPdfJs() {
+  if (!pdfjsReady) pdfjsReady = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'lib/pdf.min.js';
+    s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('lib/pdf.worker.min.js', location.href).href; res(window.pdfjsLib); };
+    s.onerror = () => { pdfjsReady = null; rej(new Error('pdf.js')); };
+    document.head.appendChild(s);
+  });
+  return pdfjsReady;
+}
+/* Beveiligde/afwijkende PDF's worden omgezet naar afbeeldingen zodat ze zeker in de eind-PDF passen */
+async function rasterizePdf(bytes) {
+  const lib = await loadPdfJs();
+  const pdf = await lib.getDocument({ data: bytes }).promise;
+  const out = [], n = Math.min(pdf.numPages, 30);
+  for (let i = 1; i <= n; i++) {
+    const p = await pdf.getPage(i); const v1 = p.getViewport({ scale: 1 });
+    const scale = Math.min(2.5, 1800 / Math.max(v1.width, v1.height));
+    const v = p.getViewport({ scale }); const c = document.createElement('canvas'); c.width = Math.ceil(v.width); c.height = Math.ceil(v.height);
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    await p.render({ canvasContext: ctx, viewport: v }).promise;
+    out.push({ blob: await canvasToJpeg(c, 0.88), type: 'image/jpeg', w: c.width, h: c.height, page: i });
+  }
+  return out;
+}
+async function addFiles(files) {
+  if (!files.length) return;
+  $('attBusy').classList.remove('hidden');
+  try {
+    for (const file of files) {
+      const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+      try {
+        if (isPdf) {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          let ok = false, pages = 0;
+          try { const doc = await PDFLib.PDFDocument.load(bytes); pages = doc.getPageCount(); ok = pages > 0; } catch (e) { ok = false; }
+          if (ok) {
+            await storeFile({ blob: new Blob([bytes], { type: 'application/pdf' }), type: 'application/pdf', pages }, file.name);
+          } else {
+            const imgs = await rasterizePdf(bytes.slice());
+            for (const im of imgs) await storeFile(im, `${file.name} (${t('pdf.p')} ${im.page})`);
+          }
+        } else if (file.type.startsWith('image/') || /\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(file.name)) {
+          const im = await processImage(file);
+          await storeFile(im, file.name || 'foto.jpg');
+        } else {
+          toast(t('file.notSupported', { name: file.name }), 4000);
+        }
+      } catch (err) {
+        console.error(err);
+        const heic = /\.(heic|heif)$/i.test(file.name);
+        toast(heic ? t('file.heic', { name: file.name }) : /password/i.test(err && err.name || '') ? t('file.pwd', { name: file.name }) : t('file.read', { name: file.name }), 5000);
+      }
+    }
+  } finally {
+    $('attBusy').classList.add('hidden');
+    persist(); renderThumbs(); renderEditorErrors();
+  }
+}
+async function storeFile(rec, name) {
+  const id = uid();
+  await DB.put('files', id, { blob: rec.blob, type: rec.type });
+  state.draft.files.push({ id, name, type: rec.type, pages: rec.pages || null });
+}
+
+/* Camera: op gsm/tablet de ingebouwde camera-app, op computer de webcam */
+let camStream = null;
+async function openCamera() {
+  const touch = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (touch || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { $('inpCam').click(); return; }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    $('camVideo').srcObject = camStream; $('camModal').classList.add('open');
+  } catch (e) {
+    toast(t('cam.none'), 4000);
+    $('inpCam').click();
+  }
+}
+function closeCamera() { if (camStream) camStream.getTracks().forEach(x => x.stop()); camStream = null; $('camVideo').srcObject = null; $('camModal').classList.remove('open'); }
+$('camCancel').onclick = closeCamera;
+$('camShoot').onclick = async () => {
+  const v = $('camVideo'); if (!v.videoWidth) return;
+  const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+  const blob = await canvasToJpeg(c, 0.9); closeCamera();
+  const f = new File([blob], `foto-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '')}.jpg`, { type: 'image/jpeg' });
+  addFiles([f]);
+};
+
+/* ================= Lijnen & overzicht ================= */
+function renderLines() {
+  const body = $('linesBody');
+  if (!state.lines.length) { body.innerHTML = `<tr><td colspan="8" class="empty">${esc(t('lines.empty'))}</td></tr>`; $('linesFoot').innerHTML = ''; }
+  else {
+    body.innerHTML = state.lines.map((l, i) => {
+      const tv = teVergoeden(l), errs = checkLine(l);
+      const isKm = l.categorie === KM;
+      const bc = l.budgetcode === BC_ONBEKEND ? `<span class="unk">${esc(t('bc.unknown'))}</span>` : esc(l.budgetcode);
+      return `<tr class="${state.editingId === l.id ? 'editing' : ''}">
+        <td data-l="${esc(t('col.nr'))}"><div class="v"><b>${i + 1}</b>${errs.length ? ` <span class="pill err" title="${esc(errs.map(x => t(x.k)).join(' '))}">${esc(t('lines.err'))}</span>` : ''}</div></td>
+        <td data-l="${esc(t('col.datum'))}"><div class="v">${fmtDate(l.datum)}</div></td>
+        <td data-l="${esc(t('col.soortcat'))}"><div class="v">${esc(catLabel(l.categorie))}<div class="sub">${esc(soortLabel(l.soort))}</div></div></td>
+        <td data-l="${esc(t('col.bc'))}"><div class="v">${bc}</div></td>
+        <td data-l="${esc(t('col.omschr'))}"><div class="v">${esc(l.omschrijving)}<div class="sub">${esc(l.leverancier)}${isKm ? ` · ${num.format(parseNum(l.km))} km` : ''}</div></div></td>
+        <td data-l="${esc(t('col.tv'))}" class="num"><div class="v">${tv == null ? `<span class="sub">${esc(t('lines.noRate'))}</span>` : fmtEur(tv)}</div></td>
+        <td data-l="${esc(t('col.bijlage'))}"><div class="v">${l.files.length ? `${i + 1}${l.files.length > 1 ? ` <span class="sub">(${esc(t('lines.files', { n: l.files.length }))})</span>` : ''}` : '<span class="sub">–</span>'}</div></td>
+        <td><div class="rowbtns"><button type="button" data-edit="${l.id}">${esc(t('btn.edit'))}</button><button type="button" class="danger" data-del="${l.id}">${esc(t('btn.delete'))}</button></div></td>
+      </tr>`;
+    }).join('');
+    const tt = totals();
+    $('linesFoot').innerHTML = `<tr><td colspan="5" data-l="">${esc(t('total'))}</td><td class="num" data-l="${esc(t('sum.total'))}">${fmtEur(tt.tv)}</td><td colspan="2" data-l="${esc(t('attachments'))}">${tt.withFile} / ${state.lines.length}</td></tr>`;
+  }
+  body.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editLine(b.dataset.edit));
+  body.querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteLine(b.dataset.del));
+  $('linesCount').textContent = `${state.lines.length} / ${MAX_LINES}`;
+  $('hdrTotal').textContent = fmtEur(totals().tv) || fmtEur(0);
+}
+function totals() {
+  let bedrag = 0, km = 0, tv = 0, withFile = 0;
+  for (const l of state.lines) {
+    const b = parseNum(l.bedrag), k = parseNum(l.km), v = teVergoeden(l);
+    if (b != null && !isNaN(b)) bedrag += b; if (k != null && !isNaN(k)) km += k; if (v != null) tv += v; if (l.files.length) withFile++;
+  }
+  return { bedrag: round2(bedrag), km, tv: round2(tv), withFile };
+}
+function perCategory() { return CATEGORIEEN.map(c => [c, round2(state.lines.filter(l => l.categorie === c).reduce((s, l) => s + (teVergoeden(l) || 0), 0))]); }
+function renderSummary() {
+  $('catTable').innerHTML = perCategory().map(([c, v]) => `<tr><td>${esc(catLabel(c))}</td><td>${fmtEur(v)}</td></tr>`).join('') + `<tr><td><b>${esc(t('sum.total'))}</b></td><td><b>${fmtEur(totals().tv)}</b></td></tr>`;
+  const bad = state.lines.filter(l => checkLine(l).length).length, p = $('ctrlStatus');
+  const unk = state.lines.filter(l => l.budgetcode === BC_ONBEKEND).length;
+  p.textContent = !state.lines.length ? t('sum.none') : bad ? t('sum.bad', { n: bad }) : t('sum.ok') + (unk ? ' · ' + t('sum.unknown', { n: unk }) : '');
+  p.className = 'pill ' + (!state.lines.length ? '' : bad ? 'err' : unk ? 'warn' : 'ok');
+}
+function renderAll() { renderLines(); renderSummary(); renderHeaderStatus(); }
+
+/* ================= PDF ================= */
+let pdfUrl = null, pdfFile = null;
+function hidePdfResult() { $('pdfResult').classList.add('hidden'); $('g_errors').innerHTML = ''; }
+function allErrors() {
+  const e = headerErrors().map(x => t('gen.hdr') + t(x));
+  if (!state.lines.length) e.push(t('gen.noLines'));
+  state.lines.forEach((l, i) => checkLine(l).forEach(x => e.push(t('gen.line', { n: i + 1 }) + t(x.k))));
+  const d = state.draft;
+  if (!state.editingId && (d.omschrijving || d.bedrag || d.km || d.files.length || d.soort)) e.push(t('gen.draft'));
+  if (state.editingId) e.push(t('gen.editing'));
+  return e;
+}
+$('btnPdf').addEventListener('click', async () => {
+  hidePdfResult();
+  const e = allErrors();
+  if (e.length) { $('g_errors').innerHTML = '<ul>' + e.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>'; return; }
+  const btn = $('btnPdf'); btn.disabled = true; const old = btn.innerHTML; btn.textContent = t('pdf.busy');
+  try {
+    const bytes = await buildPdf();
+    const h = state.header;
+    const name = `${t('fileName')} - ${h.naam.trim()} - ${fmtDate(h.datum).replace(/\//g, '-')}.pdf`.replace(/[\\/:*?"<>|]/g, '');
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    pdfUrl = URL.createObjectURL(blob); pdfFile = new File([blob], name, { type: 'application/pdf' });
+    $('pdfDownload').href = pdfUrl; $('pdfDownload').download = name; $('pdfOpen').href = pdfUrl;
+    const canShare = navigator.canShare && navigator.canShare({ files: [pdfFile] });
+    $('pdfShare').classList.toggle('hidden', !canShare);
+    const subj = `${t('fileName')} – ${h.project} – ${h.naam.trim()} – ${fmtDate(h.datum)}`;
+    const mail = `<a href="mailto:${EXP_MAIL}?subject=${encodeURIComponent(subj)}">${EXP_MAIL}</a>`;
+    $('pdfMsg').innerHTML = `<b>${esc(t('pdf.ready'))}</b> ${esc(name)} · ${num.format(Math.max(0.1, blob.size / 1048576))} MB<div class="mailnote">${t('pdf.mail', { mail })}</div>`;
+    $('pdfResult').classList.remove('hidden');
+    $('pdfResult').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch (err) {
+    console.error(err);
+    $('g_errors').innerHTML = `<ul><li>${esc(t('pdf.fail'))} ${esc(err.message || err)}</li></ul>`;
+  } finally { btn.disabled = false; btn.innerHTML = old; }
+});
+$('pdfShare').addEventListener('click', async () => { try { await navigator.share({ files: [pdfFile], title: pdfFile.name }); } catch (e) { } });
+
+async function buildPdf() {
+  const { PDFDocument, StandardFonts, rgb } = PDFLib;
+  const h = state.header;
+  const doc = await PDFDocument.create();
+  doc.setTitle(`${t('docTitle')} – ${h.naam} – ${h.periode}`); doc.setAuthor(h.naam); doc.setSubject(h.project);
+  doc.setCreator('Onkostennota Lunanime (web-app)'); doc.setProducer('pdf-lib'); doc.setLanguage(LOCALES[LANG]);
+  const F = await doc.embedFont(StandardFonts.Helvetica), B = await doc.embedFont(StandardFonts.HelveticaBold);
+  const INK = rgb(0.11, 0.13, 0.19), MUTED = rgb(0.4, 0.44, 0.52), ACC = rgb(0.12, 0.16, 0.27), LINE = rgb(0.85, 0.87, 0.9), ZEBRA = rgb(0.965, 0.97, 0.98), YEL = rgb(1, 0.973, 0.84);
+
+  const okChar = new Map();
+  const safe = s => { s = String(s ?? '').replace(/[   ]/g, ' ').replace(/[\r\n\t]+/g, ' '); let o = ''; for (const ch of s) { let ok = okChar.get(ch); if (ok === undefined) { try { F.encodeText(ch); ok = true; } catch (e) { ok = false; } okChar.set(ch, ok); } o += ok ? ch : '?'; } return o; };
+  const wrap = (text, font, size, maxW) => {
+    text = safe(text); const lines = []; let cur = '';
+    for (let w of text.split(' ')) {
+      while (font.widthOfTextAtSize(w, size) > maxW && w.length > 1) {
+        let i = w.length; while (i > 1 && font.widthOfTextAtSize(w.slice(0, i), size) > maxW) i--;
+        if (cur) { lines.push(cur); cur = ''; } lines.push(w.slice(0, i)); w = w.slice(i);
+      }
+      const tx = cur ? cur + ' ' + w : w;
+      if (font.widthOfTextAtSize(tx, size) <= maxW) cur = tx; else { if (cur) lines.push(cur); cur = w; }
+    }
+    if (cur || !lines.length) lines.push(cur); return lines;
+  };
+  const fit = (text, font, size, maxW) => { text = safe(text); if (font.widthOfTextAtSize(text, size) <= maxW) return text; while (text.length && font.widthOfTextAtSize(text + '…', size) > maxW) text = text.slice(0, -1); return text + '…'; };
+  const nf = v => (v == null || isNaN(v)) ? '' : safe(nf2.format(v));
+
+  /* ---- Overzichtspagina's (A4 liggend, zoals het afdrukbereik in de Excel) ---- */
+  const W = 841.89, H = 595.28, M = 30;
+  const ownPages = [];
+  let page, y;
+  const newPage = () => { page = doc.addPage([W, H]); ownPages.push(page); y = H - M; };
+  newPage();
+  page.drawText(safe(t('pdf.title')), { x: M, y: y - 20, size: 22, font: B, color: ACC });
+  ['Lunanime BV', 'Hof ter Mere 28', '9000 Gent'].forEach((s, i) => page.drawText(s, { x: M, y: y - 40 - i * 12, size: 10, font: i ? F : B, color: INK }));
+  const r = tarief();
+  const hdrRows = [[t('hdr.naam'), h.naam], [t('hdr.project'), h.project], [t('hdr.periode'), h.periode], [t('hdr.datum'), fmtDate(h.datum)],
+    [t('hdr.iban'), fmtIban(h.iban)], [t('hdr.tarief'), r == null ? '' : new Intl.NumberFormat(LOCALES[LANG], { maximumFractionDigits: 4, minimumFractionDigits: 2 }).format(r)]];
+  const hx = W - M - 380;
+  hdrRows.forEach(([k, v], i) => {
+    const ry = y - 10 - i * 14.5;
+    page.drawText(fit(noStar(k), B, 8.5, 144), { x: hx, y: ry, size: 8.5, font: B, color: INK });
+    page.drawRectangle({ x: hx + 148, y: ry - 3.5, width: 232, height: 13, color: YEL });
+    page.drawText(fit(v, F, 9, 226), { x: hx + 151, y: ry, size: 9, font: F, color: INK });
+  });
+  y -= 104;
+
+  const cols = [
+    { t: t('col.nr'), w: 20 }, { t: t('col.datum'), w: 46 }, { t: t('col.soort'), w: 76 }, { t: t('col.cat'), w: 92 }, { t: t('col.bc'), w: 104 },
+    { t: t('col.omschr'), w: 0 }, { t: t('col.lev'), w: 98 }, { t: t('col.bedrag'), w: 58, r: 1 },
+    { t: t('col.km'), w: 34, r: 1 }, { t: t('col.tvEur'), w: 60, r: 1 }, { t: t('col.bijlageNr'), w: 40, c: 1 }];
+  const fixed = cols.reduce((s, c) => s + c.w, 0); cols[5].w = (W - 2 * M) - fixed;
+  const PAD = 3, FS = 7.5, LH = 9;
+  const drawRow = (cells, { font = F, size = FS, fill = null, color = INK, minH = 0 } = {}) => {
+    const wrapped = cells.map((c, i) => wrap(c, font, size, cols[i].w - 2 * PAD));
+    const rh = Math.max(minH, Math.max(...wrapped.map(l => l.length)) * LH + 2 * PAD);
+    if (fill) page.drawRectangle({ x: M, y: y - rh, width: W - 2 * M, height: rh, color: fill });
+    let x = M;
+    wrapped.forEach((lines, i) => {
+      const c = cols[i];
+      lines.forEach((ln, j) => {
+        const tw = font.widthOfTextAtSize(ln, size);
+        const tx = c.r ? x + c.w - PAD - tw : c.c ? x + (c.w - tw) / 2 : x + PAD;
+        page.drawText(ln, { x: tx, y: y - PAD - size - j * LH + 1.5, size, font, color });
+      });
+      x += c.w;
+    });
+    page.drawLine({ start: { x: M, y: y - rh }, end: { x: W - M, y: y - rh }, thickness: 0.5, color: LINE });
+    y -= rh;
+  };
+  const headRow = () => drawRow(cols.map(c => c.t), { font: B, size: 7.5, fill: ACC, color: rgb(1, 1, 1) });
+  const measure = cells => Math.max(...cells.map((c, i) => wrap(c, F, FS, cols[i].w - 2 * PAD).length)) * LH + 2 * PAD;
+  headRow();
+  state.lines.forEach((l, i) => {
+    const isKm = l.categorie === KM;
+    const cells = [String(i + 1), fmtDate(l.datum), soortLabel(l.soort), catLabel(l.categorie), bcLabel(l.budgetcode), l.omschrijving, l.leverancier,
+      isKm ? '' : nf(parseNum(l.bedrag)), isKm ? num.format(parseNum(l.km)) : '', nf(teVergoeden(l)),
+      l.files.length ? String(i + 1) : '–'];
+    if (y - measure(cells) < M + 24) { newPage(); headRow(); }
+    drawRow(cells, { fill: i % 2 ? ZEBRA : null });
+  });
+  const tt = totals();
+  if (y - 20 < M + 24) { newPage(); headRow(); }
+  drawRow(['', '', '', '', '', '', t('total'), nf(tt.bedrag), tt.km ? num.format(tt.km) : '', nf(tt.tv), `${tt.withFile} / ${state.lines.length}`], { font: B, size: 8, fill: rgb(0.92, 0.93, 0.95), minH: 16 });
+
+  // Overzicht per categorie
+  const blockH = 10 * 13 + 30;
+  if (y - blockH - 16 < M + 14) newPage(); else y -= 22;
+  page.drawText(safe(t('sum.title')), { x: M, y: y - 10, size: 10, font: B, color: ACC });
+  let cy = y - 26; const cw = 330;
+  page.drawRectangle({ x: M, y: cy - 4, width: cw, height: 13, color: ACC });
+  page.drawText(safe(t('col.cat')), { x: M + 4, y: cy, size: 8, font: B, color: rgb(1, 1, 1) });
+  const tvHead = safe(t('col.tvEur'));
+  page.drawText(tvHead, { x: M + cw - 4 - B.widthOfTextAtSize(tvHead, 8), y: cy, size: 8, font: B, color: rgb(1, 1, 1) });
+  for (const [c, v] of [...perCategory().map(([c, v]) => [catLabel(c), v]), [t('total'), tt.tv]]) {
+    cy -= 13; const fnt = c === t('total') ? B : F;
+    page.drawText(fit(c, fnt, 8, cw - 80), { x: M + 4, y: cy, size: 8, font: fnt, color: INK });
+    const s = nf(v); page.drawText(s, { x: M + cw - 4 - fnt.widthOfTextAtSize(s, 8), y: cy, size: 8, font: fnt, color: INK });
+    page.drawLine({ start: { x: M, y: cy - 3.5 }, end: { x: M + cw, y: cy - 3.5 }, thickness: 0.4, color: LINE });
+  }
+  y = cy - 10;
+
+  /* ---- Bijlagen: alle bewijsstukken, in volgorde van de lijnen ---- */
+  for (let i = 0; i < state.lines.length; i++) {
+    const l = state.lines[i], nr = i + 1;
+    for (let j = 0; j < l.files.length; j++) {
+      const f = l.files[j];
+      const label = `${t('pdf.attachment')} ${nr}${l.files.length > 1 ? String.fromCharCode(97 + j) : ''}`;
+      const info = `${t('pdf.line')} ${nr} · ${fmtDate(l.datum)} · ${l.omschrijving} · ${fmtEur(teVergoeden(l))}`;
+      const info2 = [soortLabel(l.soort), catLabel(l.categorie), bcLabel(l.budgetcode), l.leverancier].filter(Boolean).join(' · ');
+      const rec = await DB.get('files', f.id);
+      if (!rec) throw new Error(t('pdf.missingFile', { n: nr, name: f.name }));
+      const bytes = new Uint8Array(await rec.blob.arrayBuffer());
+      if (f.type === 'application/pdf') {
+        const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
+        const copied = await doc.copyPages(src, src.getPageIndices());
+        copied.forEach((p, k) => {
+          doc.addPage(p);
+          const cb = p.getCropBox();
+          const txt = fit(`${label}${copied.length > 1 ? ` (${t('pdf.p')} ${k + 1}/${copied.length})` : ''} – ${info}`, B, 8, Math.max(120, cb.width - 40));
+          const tw = B.widthOfTextAtSize(txt, 8);
+          p.drawRectangle({ x: cb.x + 8, y: cb.y + cb.height - 22, width: tw + 10, height: 14, color: rgb(1, 0.96, 0.6), borderColor: rgb(0.8, 0.7, 0.2), borderWidth: 0.6 });
+          p.drawText(txt, { x: cb.x + 13, y: cb.y + cb.height - 18, size: 8, font: B, color: INK });
+        });
+      } else {
+        const img = await doc.embedJpg(bytes);
+        const land = img.width > img.height * 1.15;
+        const pw = land ? 841.89 : 595.28, ph = land ? 595.28 : 841.89, m = 28;
+        const p = doc.addPage([pw, ph]); ownPages.push(p);
+        p.drawRectangle({ x: 0, y: ph - 52, width: pw, height: 52, color: rgb(0.96, 0.965, 0.975) });
+        p.drawText(safe(label), { x: m, y: ph - 24, size: 13, font: B, color: ACC });
+        const lw = B.widthOfTextAtSize(safe(label), 13) + 12;
+        p.drawText(fit(info, F, 9, pw - 2 * m - lw), { x: m + lw, y: ph - 24, size: 9, font: F, color: INK });
+        p.drawText(fit(info2, F, 8, pw - 2 * m), { x: m, y: ph - 41, size: 8, font: F, color: MUTED });
+        const aw = pw - 2 * m, ah = ph - 52 - m - 14;
+        const s = Math.min(aw / img.width, ah / img.height);
+        const iw = img.width * s, ih = img.height * s;
+        p.drawImage(img, { x: (pw - iw) / 2, y: m + 6 + (ah - ih) / 2, width: iw, height: ih });
+      }
+    }
+  }
+
+  // Voettekst op eigen pagina's
+  const all = doc.getPages(), N = all.length;
+  for (const p of ownPages) {
+    const idx = all.indexOf(p) + 1, { width } = p.getSize();
+    const left = fit(`${t('docTitle')} · ${h.naam} · ${h.periode}`, F, 7, width / 2);
+    p.drawText(left, { x: 28, y: 12, size: 7, font: F, color: MUTED });
+    const rr = safe(t('pdf.page', { i: idx, n: N })); p.drawText(rr, { x: width - 28 - F.widthOfTextAtSize(rr, 7), y: 12, size: 7, font: F, color: MUTED });
+  }
+  return await doc.save();
+}
+
+/* ================= Nieuwe nota ================= */
+$('btnReset').addEventListener('click', async () => {
+  if (!confirm(t('confirm.reset'))) return;
+  const keys = await DB.keys('files'); for (const k of keys) await DB.del('files', k);
+  thumbUrls.forEach(u => URL.revokeObjectURL(u)); thumbUrls.clear();
+  state.lines = []; state.draft = emptyLine(); state.editingId = null; showDraftErrors = false;
+  state.header.periode = ''; state.header.datum = todayIso(); $('h_periode').value = ''; $('h_datum').value = state.header.datum;
+  persist(); loadEditor(); renderAll(); hidePdfResult(); toast(t('toast.reset'));
+});
+
+/* ================= Installeren als app (PWA) ================= */
+let installEvt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function renderInstall() {
+  const card = $('installCard');
+  if (isStandalone() || localStorage.getItem('installHidden') === '1') { card.classList.add('hidden'); return; }
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const safari = /Safari/.test(ua) && !/Chrome|CriOS|Chromium|Edg|FxiOS|Firefox|OPR/.test(ua);
+  const mac = /Macintosh/.test(ua) && !ios;
+  let how;
+  if (installEvt) how = t('inst.prompt');
+  else if (ios) how = (safari || /CriOS|EdgiOS/.test(ua)) ? t('inst.ios') : t('inst.iosOther');
+  else if (mac && safari) how = t('inst.macSafari');
+  else if (/Firefox/.test(ua)) how = t('inst.firefox');
+  else if (/Android/.test(ua)) how = t('inst.android');
+  else how = t('inst.generic');
+  $('installHow').innerHTML = how;
+  $('btnInstall').classList.toggle('hidden', !installEvt);
+  card.classList.remove('hidden');
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; renderInstall(); });
+window.addEventListener('appinstalled', () => { installEvt = null; $('installCard').classList.add('hidden'); toast(t('installed')); });
+$('btnInstall').addEventListener('click', async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice.catch(() => { }); installEvt = null; renderInstall(); });
+$('btnInstallClose').addEventListener('click', () => { localStorage.setItem('installHidden', '1'); $('installCard').classList.add('hidden'); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker', e));
+}
+
+/* ================= Schermen: start · onkosten · voorschot ================= */
+const VIEWS = { start: 'viewHome', onkosten: 'viewExp', voorschot: 'viewAdv' };
+const currentView = () => { const h = location.hash.slice(1); return VIEWS[h] ? h : 'start'; };
+function renderView() {
+  const v = currentView();
+  for (const [k, id] of Object.entries(VIEWS)) $(id).classList.toggle('hidden', k !== v);
+  $('hdrTot').classList.toggle('hidden', v !== 'onkosten');
+  const title = v === 'onkosten' ? t('appTitle') : v === 'voorschot' ? t('adv.title') : t('home.title');
+  $('hdrTitle').textContent = title;
+  document.title = v === 'start' ? t('home.docTitle') : `${title} · Lunanime`;
+  $('appVersion').textContent = `${t('version')} ${APP_VERSION}`;
+}
+window.addEventListener('hashchange', () => { renderView(); window.scrollTo(0, 0); });
+
+/* ================= Start ================= */
+(async function init() {
+  // wacht tot ook voorschot.js geladen is (vertalingen + module)
+  if (document.readyState === 'loading') await new Promise(r => document.addEventListener('DOMContentLoaded', r, { once: true }));
+  applyStatic(); renderView();
+  if (!window.PDFLib) { document.querySelector('main').insertAdjacentHTML('afterbegin', `<div class="card" style="color:var(--err)">${esc(t('noPdfLib'))}</div>`); }
+  await DB.open();
+  if (!DB.db) toast(t('noStore'), 6000);
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
+  const saved = await DB.get('kv', 'state').catch(() => null);
+  if (saved && saved.header) {
+    state = { ...state, ...saved, header: { ...state.header, ...saved.header } };
+    if (!state.draft) state.draft = emptyLine();
+  }
+  // Opruimen: bestanden die nergens meer naar verwezen worden
+  try {
+    const used = new Set([...state.lines.flatMap(l => l.files.map(f => f.id)), ...state.draft.files.map(f => f.id)]);
+    for (const k of await DB.keys('files')) if (!used.has(k)) await DB.del('files', k);
+  } catch (e) { }
+  showDraftErrors = !!state.editingId;
+  bindHeader(); bindEditor(); loadEditor(); renderAll(); renderInstall();
+  if (window.ADV) await ADV.init();
+})();
+</script>
+<script src="installatie.js"></script>
+<script src="update.js"></script>
+<script src="voorschot.js"></script>
+</body>
+</html>
