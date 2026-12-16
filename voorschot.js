@@ -43,7 +43,13 @@
     'advErr.statuut': 'Statuut ontbreekt.', 'advErr.naam': 'Naam ontbreekt.', 'advErr.adres': 'Adres ontbreekt.', 'advErr.kbo': 'Ondernemingsnummer ontbreekt.',
     'advErr.kboBad': 'Ondernemingsnummer is niet geldig.', 'advErr.productie': 'Productie ontbreekt.', 'advErr.tewerk': '"Tewerkgesteld door" ontbreekt.',
     'advErr.functie': 'Functie binnen de productie ontbreekt.', 'advErr.werkzaam': '"Werkzaam als" ontbreekt.', 'advErr.bedrag': 'Bedrag ontbreekt.',
-    'advErr.bedragBad': 'Bedrag moet een getal groter dan 0 zijn.', 'advErr.iban': 'IBAN-nummer ontbreekt.', 'advErr.ibanBad': 'IBAN-nummer is niet geldig.'
+    'advErr.bedragBad': 'Bedrag moet een getal groter dan 0 zijn.', 'advErr.iban': 'IBAN-nummer ontbreekt.', 'advErr.ibanBad': 'IBAN-nummer is niet geldig.',
+    'advHelp.1': 'Kies je <b>statuut</b> en vul al je <b>gegevens</b> in. Kies zeker de juiste <b>productie</b>: daarvan hangt af naar wie de overeenkomst gaat.',
+    'advHelp.2': 'Klik op <b>Bekijk de ingevulde overeenkomst</b> en lees ze na.',
+    'advHelp.3': 'Vink het vakje aan om <b>digitaal te ondertekenen</b>. Wijzig je daarna nog iets, dan moet je opnieuw ondertekenen.',
+    'advHelp.4': 'Klik op <b>PDF downloaden</b> en bewaar de ondertekende overeenkomst op je toestel.',
+    'advHelp.5': 'Klik op <b>E-mail opstellen</b>. De juiste ontvangers, het onderwerp en de tekst staan er al in. Voeg de gedownloade PDF toe als <b>bijlage</b> en verstuur de e-mail.',
+    'advHelp.note': 'Werkt <b>E-mail opstellen</b> niet (bv. omdat er geen mailprogramma is ingesteld)? Stel dan zelf een e-mail op naar de adressen in het <b>groene kader</b> en voeg de gedownloade PDF met je handtekening toe als bijlage. Royal Blood: kerremans.nina@gmail.com · Hormonen: gladys@lumiere.be · altijd in cc: melly@lumiere.be.'
   });
   Object.assign(I18N.en, {
     version: 'Version', 'home.title': 'Expenses & advances', 'home.docTitle': 'Lunanime · Expenses & advances', 'home.q': 'What would you like to do?',
@@ -71,7 +77,13 @@
     'advErr.statuut': 'Status is missing.', 'advErr.naam': 'Name is missing.', 'advErr.adres': 'Address is missing.', 'advErr.kbo': 'Company number is missing.',
     'advErr.kboBad': 'Company number is not valid.', 'advErr.productie': 'Production is missing.', 'advErr.tewerk': '"Employed by" is missing.',
     'advErr.functie': 'Position within the production is missing.', 'advErr.werkzaam': '"Working as" is missing.', 'advErr.bedrag': 'Amount is missing.',
-    'advErr.bedragBad': 'Amount must be a number greater than 0.', 'advErr.iban': 'IBAN is missing.', 'advErr.ibanBad': 'IBAN is not valid.'
+    'advErr.bedragBad': 'Amount must be a number greater than 0.', 'advErr.iban': 'IBAN is missing.', 'advErr.ibanBad': 'IBAN is not valid.',
+    'advHelp.1': 'Choose your <b>status</b> and fill in all your <b>details</b>. Make sure you pick the right <b>production</b>: it determines who receives the agreement.',
+    'advHelp.2': 'Click <b>View the completed agreement</b> and read it through.',
+    'advHelp.3': 'Tick the box to <b>sign digitally</b>. If you change anything afterwards, you have to sign again.',
+    'advHelp.4': 'Click <b>Download PDF</b> and save the signed agreement on your device.',
+    'advHelp.5': 'Click <b>Compose email</b>. The right recipients, subject and text are already filled in. Add the downloaded PDF as an <b>attachment</b> and send the email.',
+    'advHelp.note': 'Does <b>Compose email</b> not work (e.g. because no mail app is set up)? Then write an email yourself to the addresses in the <b>green box</b> and attach the downloaded PDF with your signature. Royal Blood: kerremans.nina@gmail.com · Hormonen: gladys@lumiere.be · always in cc: melly@lumiere.be.'
   });
   Object.assign(I18N.fr, {
     version: 'Version', 'home.title': 'Frais & avances', 'home.docTitle': 'Lunanime · Frais & avances', 'home.q': 'Que souhaitez-vous faire ?',
@@ -99,7 +111,13 @@
     'advErr.statuut': 'Le statut manque.', 'advErr.naam': 'Le nom manque.', 'advErr.adres': "L'adresse manque.", 'advErr.kbo': "Le numéro d'entreprise manque.",
     'advErr.kboBad': "Le numéro d'entreprise n'est pas valide.", 'advErr.productie': 'La production manque.', 'advErr.tewerk': '« Occupé par » manque.',
     'advErr.functie': 'La fonction au sein de la production manque.', 'advErr.werkzaam': '« Exerçant en tant que » manque.', 'advErr.bedrag': 'Le montant manque.',
-    'advErr.bedragBad': 'Le montant doit être un nombre supérieur à 0.', 'advErr.iban': "L'IBAN manque.", 'advErr.ibanBad': "L'IBAN n'est pas valide."
+    'advErr.bedragBad': 'Le montant doit être un nombre supérieur à 0.', 'advErr.iban': "L'IBAN manque.", 'advErr.ibanBad': "L'IBAN n'est pas valide.",
+    'advHelp.1': 'Choisissez votre <b>statut</b> et complétez toutes vos <b>données</b>. Choisissez bien la bonne <b>production</b> : c’est elle qui détermine les destinataires de la convention.',
+    'advHelp.2': 'Cliquez sur <b>Voir la convention complétée</b> et relisez-la.',
+    'advHelp.3': 'Cochez la case pour <b>signer numériquement</b>. Si vous modifiez encore quelque chose ensuite, vous devez signer à nouveau.',
+    'advHelp.4': 'Cliquez sur <b>Télécharger le PDF</b> et enregistrez la convention signée sur votre appareil.',
+    'advHelp.5': 'Cliquez sur <b>Rédiger l’e-mail</b>. Les bons destinataires, l’objet et le texte sont déjà remplis. Ajoutez le PDF téléchargé en <b>pièce jointe</b> et envoyez l’e-mail.',
+    'advHelp.note': '<b>Rédiger l’e-mail</b> ne fonctionne pas (p. ex. aucune application de messagerie configurée) ? Rédigez alors vous-même un e-mail aux adresses du <b>cadre vert</b> et joignez-y le PDF signé téléchargé. Royal Blood : kerremans.nina@gmail.com · Hormonen : gladys@lumiere.be · toujours en copie : melly@lumiere.be.'
   });
 
   /* ---------- Teksten van de overeenkomst (NL = Word-sjablonen; EN/FR = vertaling) ----------

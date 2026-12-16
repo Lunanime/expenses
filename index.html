@@ -387,6 +387,17 @@
   <div id="viewAdv" class="view hidden">
     <a href="#start" class="back" data-i18n="nav.back"></a>
     <p class="intro" data-i18n="adv.intro"></p>
+    <details class="help" id="advHelp">
+      <summary data-i18n="help.title">Hoe werkt het?</summary>
+      <ol>
+        <li data-i18n-html="advHelp.1"></li>
+        <li data-i18n-html="advHelp.2"></li>
+        <li data-i18n-html="advHelp.3"></li>
+        <li data-i18n-html="advHelp.4"></li>
+        <li data-i18n-html="advHelp.5"></li>
+      </ol>
+      <p class="sub" data-i18n-html="advHelp.note"></p>
+    </details>
 
     <section class="card">
       <div class="card-head"><h2 data-i18n="adv.stTitle"></h2></div>
@@ -463,7 +474,7 @@
 <script>
 'use strict';
 /* Versienummer van de app — verhoog ook VERSION in sw.js bij elke nieuwe versie */
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.5.1';
 /* ================= Lijsten (overgenomen uit tabblad "Lijsten" van de Excel) =================
    De waarden hieronder zijn de interne (Nederlandse) sleutels zoals in de Excel; de vertaling
    voor het scherm en de PDF gebeurt via CAT_T / SOORT_T. */
