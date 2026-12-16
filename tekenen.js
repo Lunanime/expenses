@@ -43,7 +43,13 @@
     'lpErr.unsigned': 'De medewerker heeft deze overeenkomst nog niet digitaal ondertekend.',
     'lpErr.already': 'Deze overeenkomst is al ondertekend in naam van Lunanime.',
     'lpErr.otherProd': 'Deze overeenkomst hoort bij de productie {prod}. Je kan ze niet tekenen.',
-    'lpErr.name': 'Vul je naam in.'
+    'lpErr.name': 'Vul je naam in.',
+    'lpHelp.1': 'Je krijgt van de medewerker per e-mail de <b>ondertekende voorschotovereenkomst</b> (PDF). Bewaar die PDF op dit toestel.',
+    'lpHelp.2': 'Klik op <b>PDF kiezen</b> en kies die PDF. De app controleert of ze uit deze app komt, door de medewerker ondertekend is en bij <b>jouw productie</b> hoort.',
+    'lpHelp.3': 'Vul je <b>naam</b> in (die wordt op dit toestel onthouden) en vink het vakje aan.',
+    'lpHelp.4': 'Klik op <b>Ondertekenen</b>. Je handtekening en het Lunanime-watermerk komen bij "Voor de Producent".',
+    'lpHelp.5': 'Klik op <b>PDF downloaden</b> en daarna op <b>E-mail opstellen</b>. Het onderwerp, de tekst en melly@lumiere.be in cc staan er al in. Vul het e-mailadres van de <b>medewerker</b> in, voeg de gedownloade PDF toe als <b>bijlage</b> en verstuur.',
+    'lpHelp.note': 'Werkt <b>E-mail opstellen</b> niet? Stel dan zelf een e-mail op naar de medewerker met <b>melly@lumiere.be</b> in cc en voeg de ondertekende PDF toe als bijlage. Gebruik je een gedeeld toestel, verberg de module dan met de knop onderaan. Opnieuw activeren doe je met je code: typ ze op het startscherm of tik 5 keer op het versienummer onderaan.'
   });
   Object.assign(I18N.en, {
     'lp.tile': 'Sign an advance', 'lp.tileSub': 'Line producer: sign a received advance request on behalf of Lunanime.',
@@ -64,7 +70,13 @@
     'lpErr.unsigned': 'The crew member has not digitally signed this agreement yet.',
     'lpErr.already': 'This agreement has already been signed on behalf of Lunanime.',
     'lpErr.otherProd': 'This agreement belongs to the production {prod}. You cannot sign it.',
-    'lpErr.name': 'Please enter your name.'
+    'lpErr.name': 'Please enter your name.',
+    'lpHelp.1': 'The crew member emails you the <b>signed advance agreement</b> (PDF). Save that PDF on this device.',
+    'lpHelp.2': 'Click <b>Choose PDF</b> and select that PDF. The app checks that it comes from this app, has been signed by the crew member and belongs to <b>your production</b>.',
+    'lpHelp.3': 'Enter your <b>name</b> (it is remembered on this device) and tick the box.',
+    'lpHelp.4': 'Click <b>Sign</b>. Your signature and the Lunanime watermark are placed under "For the Producer".',
+    'lpHelp.5': 'Click <b>Download PDF</b> and then <b>Compose email</b>. The subject, text and melly@lumiere.be in cc are already filled in. Enter the <b>crew member\'s</b> email address, add the downloaded PDF as an <b>attachment</b> and send.',
+    'lpHelp.note': 'Does <b>Compose email</b> not work? Then write an email yourself to the crew member with <b>melly@lumiere.be</b> in cc and attach the signed PDF. On a shared device, hide the module with the button at the bottom. To activate it again, use your code: type it on the start screen or tap the version number at the bottom 5 times.'
   });
   Object.assign(I18N.fr, {
     'lp.tile': 'Signer une avance', 'lp.tileSub': 'Line producer : signez une demande d’avance reçue au nom de Lunanime.',
@@ -85,7 +97,13 @@
     'lpErr.unsigned': 'Le collaborateur n’a pas encore signé numériquement cette convention.',
     'lpErr.already': 'Cette convention a déjà été signée au nom de Lunanime.',
     'lpErr.otherProd': 'Cette convention concerne la production {prod}. Vous ne pouvez pas la signer.',
-    'lpErr.name': 'Indiquez votre nom.'
+    'lpErr.name': 'Indiquez votre nom.',
+    'lpHelp.1': 'Le collaborateur vous envoie par e-mail la <b>convention d’avance signée</b> (PDF). Enregistrez ce PDF sur cet appareil.',
+    'lpHelp.2': 'Cliquez sur <b>Choisir le PDF</b> et sélectionnez ce PDF. L’app vérifie qu’il provient de cette app, qu’il a été signé par le collaborateur et qu’il concerne <b>votre production</b>.',
+    'lpHelp.3': 'Indiquez votre <b>nom</b> (il est mémorisé sur cet appareil) et cochez la case.',
+    'lpHelp.4': 'Cliquez sur <b>Signer</b>. Votre signature et le filigrane Lunanime sont placés sous « Pour le Producteur ».',
+    'lpHelp.5': 'Cliquez sur <b>Télécharger le PDF</b> puis sur <b>Rédiger l’e-mail</b>. L’objet, le texte et melly@lumiere.be en copie sont déjà remplis. Indiquez l’adresse e-mail du <b>collaborateur</b>, ajoutez le PDF téléchargé en <b>pièce jointe</b> et envoyez.',
+    'lpHelp.note': '<b>Rédiger l’e-mail</b> ne fonctionne pas ? Rédigez alors vous-même un e-mail au collaborateur avec <b>melly@lumiere.be</b> en copie et joignez-y le PDF signé. Sur un appareil partagé, masquez le module avec le bouton en bas. Pour le réactiver, utilisez votre code : tapez-le sur l’écran d’accueil ou touchez 5 fois le numéro de version en bas.'
   });
 
   /* Teksten in de PDF, in de taal van de overeenkomst */
@@ -142,6 +160,17 @@
   <div id="viewSign" class="view hidden">
     <a href="#start" class="back" data-i18n="nav.back"></a>
     <p class="intro" data-i18n="lp.intro"></p>
+    <details class="help" id="lpHelp">
+      <summary data-i18n="help.title"></summary>
+      <ol>
+        <li data-i18n-html="lpHelp.1"></li>
+        <li data-i18n-html="lpHelp.2"></li>
+        <li data-i18n-html="lpHelp.3"></li>
+        <li data-i18n-html="lpHelp.4"></li>
+        <li data-i18n-html="lpHelp.5"></li>
+      </ol>
+      <p class="sub" data-i18n-html="lpHelp.note"></p>
+    </details>
     <section class="card">
       <div class="card-head"><h2 data-i18n="lp.fileTitle"></h2><span class="pill" id="lpFileStatus"></span></div>
       <input type="file" id="lpFile" accept="application/pdf,.pdf" class="hidden">
@@ -172,7 +201,7 @@
     <div class="actions"><button type="button" class="danger ghost" id="lpLock" data-i18n="lp.lock"></button></div>
   </div>`);
     const st = document.createElement('style');
-    st.textContent = '.lp-file{margin-top:10px}.lp-file:empty{display:none}.lp-file .sub{margin:2px 0}#lpSign[disabled]{opacity:.5;cursor:not-allowed}';
+    st.textContent = '.lp-file{margin-top:10px}.lp-file:empty{display:none}.lp-file .sub{margin:2px 0}#lpSign[disabled]{opacity:.5;cursor:not-allowed}#lpFileStatus:empty{display:none}';
     document.head.appendChild(st);
   }
 
