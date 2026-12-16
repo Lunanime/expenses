@@ -4,7 +4,7 @@
      2. VERSION hieronder
      3. "version" in version.json   (hiermee ziet de app dat er een update is)
    De gebruikersgegevens (IndexedDB / localStorage) worden nooit door deze service worker aangeraakt. */
-const VERSION = '2.4.0';
+const VERSION = '2.4.1';
 const CACHE = 'onkostennota-' + VERSION;
 const FILES = [
   './', './index.html', './installatie.js', './update.js', './voorschot.js', './manifest.json',

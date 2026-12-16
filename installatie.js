@@ -4,7 +4,7 @@
    ===================================================================== */
 'use strict';
 (function () {
-  const URL_APP = '<b>onkostenlunanime.netlify.app</b>';
+  const URL_APP = '<b>lunanime.github.io/expenses</b>';
 
   Object.assign(I18N.nl, {
     'local.title': 'Belangrijk: je gegevens blijven op dit toestel',
