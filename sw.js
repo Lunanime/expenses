@@ -4,10 +4,10 @@
      2. VERSION hieronder
      3. "version" in version.json   (hiermee ziet de app dat er een update is)
    De gebruikersgegevens (IndexedDB / localStorage) worden nooit door deze service worker aangeraakt. */
-const VERSION = '2.4.1';
+const VERSION = '2.5.0';
 const CACHE = 'onkostennota-' + VERSION;
 const FILES = [
-  './', './index.html', './installatie.js', './update.js', './voorschot.js', './manifest.json',
+  './', './index.html', './installatie.js', './update.js', './voorschot.js', './tekenen.js', './manifest.json',
   './lib/pdf-lib.min.js', './lib/pdf.min.js', './lib/pdf.worker.min.js', './lib/fonts/GreatVibes-Regular.ttf',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/logo-lumiere-wit.png', './icons/logo-lunanime.png'
